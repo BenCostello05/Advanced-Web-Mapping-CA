@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.gis',
-    'stadiums_mapping',
+    'stadiums',
     'api',
     'dashboard',
     'rest_framework',

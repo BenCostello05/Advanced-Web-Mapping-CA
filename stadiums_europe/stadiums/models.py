@@ -2,14 +2,14 @@ from django.contrib.gis.db import models
 
 # Create your models here.
 
-class stadiums(models.Model):
+class Stadium(models.Model):
 
     name = models.CharField(max_length=200)
     website = models.CharField(max_length=300, null=True, blank=True)
     capacity = models.IntegerField(null=True, blank=True)
     wheelchair_access = models.CharField(max_length=50, null=True, blank=True)
     location = models.PointField(srid=4326)
-    latitudde =  models.FloatField()
+    latitude =  models.FloatField()
     longitude = models.FloatField()
 
     def __str__(self):
