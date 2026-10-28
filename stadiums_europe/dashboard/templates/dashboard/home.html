@@ -1,1 +1,33 @@
 {% extends 'dashboard/base.html' %}
+
+{% block content %}
+
+<div class="map-container">
+    <div class="d-flex justify-content-center">
+        <div class="card mode-card">
+            <div class="card-body"> 
+                <div class="dropdown">
+                    <button type="button" class="btn dropdown-toggle" style="padding: 2px;" data-bs-toggle="dropdown">
+                        Mode: Information
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><h4 class="dropdown-header">Select a mode:</h4></li>
+                        <li><a class="dropdown-item">Placeholder 1 </a></li>
+                        <li><a class="dropdown-item">Placeholder 2 </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>  
+    
+    <div class="d-flex justify-content-end">
+        <div class="search-panel">
+            <h3 style="padding: 5px; text-align: center;">Stadium Search</h3>
+            <input type="text" id="searchInput" class="search-box" placeholder="Search Stadiums..." style="margin: 2px;">
+            <div id="results" style="margin-top: 10px; max-height: 300px; overflow-y: auto;"></div>
+            <button id="resetBtn" class="btn-reset">Reset View</button>
+        </div>
+    </div>
+    <div id="map"></div>
+</div>
+{% endblock %}

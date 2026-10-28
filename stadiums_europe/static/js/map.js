@@ -45,11 +45,35 @@ function addMarkersToMap(stadiums) {
         console.log('Adding Markers to Map')
         const marker = L.circleMarker([coords[1],coords[0]], {
             radius: 4,
-            fillColor: '#ffff00',
-            color: '#959705',
+            fillColor: '#00eaff',
+            color: '#057a97',
         }).addTo(map);
+
+        const properties = stadium.properties
+        
+        const popupcontent = createPopUpContent(properties);
+        marker.bindPopup(popupcontent)
+
+        markers[stadium.id] = marker;
+
     });
 
+}
+
+function createPopUpContent(stadium) {
+    let popup_content = "";
+    Object.entries(stadium).forEach(([key,value]) => {
+        if(value != null && value != "Unknown" && key != "name")
+        {
+            popup_content += `<p>${key}: ${value}`;
+        }
+    });
+    return `
+        <div class="popup">
+            <h3>${stadium.name}</h3>
+            ${popup_content}
+        </div>
+    `
 }
 
 // Initialize map on page load
