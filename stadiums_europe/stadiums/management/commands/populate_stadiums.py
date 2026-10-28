@@ -7,6 +7,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
 
+        Stadium.objects.all().delete();
+
         with open(Path(__file__).resolve().parent/"european-football-stadiums.geojson") as file:
             data = json.load(file)
 
@@ -18,8 +20,8 @@ class Command(BaseCommand):
                 name = properties["name"]
                 geometry = feature["geometry"]
 
-                latitude = geometry["coordinates"][0]
-                longitude = geometry["coordinates"][1]
+                longitude = geometry["coordinates"][0]
+                latitude = geometry["coordinates"][1]
 
                 try:
                     stadium,created = Stadium.objects.get_or_create(
