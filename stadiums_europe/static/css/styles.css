@@ -20,6 +20,28 @@ body {
     background-color: rgb(5, 5, 5);
 }
 
+.popup {
+    width: max-content;
+    white-space: nowrap;
+    max-width: none;
+}
+
+.popup h3 {
+    font-size: 20px;
+    margin-bottom: 5px;
+    color: rgb(255, 4, 0);
+}
+
+.popup p {
+    font-size: 13px;
+}
+
+.popup strong {
+    color: #007bff;
+    text-transform: capitalize;
+}
+
+
 .map-container {
     position: relative;
 }

@@ -65,7 +65,7 @@ function createPopUpContent(stadium) {
     Object.entries(stadium).forEach(([key,value]) => {
         if(value != null && value != "Unknown" && key != "name")
         {
-            popup_content += `<p>${key}: ${value}`;
+            popup_content += `<p><strong>${key}:</strong> ${value}</p>`;
         }
     });
     return `
