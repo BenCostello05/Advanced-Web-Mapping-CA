@@ -7,13 +7,14 @@
         <div class="card mode-card">
             <div class="card-body"> 
                 <div class="dropdown">
-                    <button type="button" class="btn dropdown-toggle" style="padding: 2px;" data-bs-toggle="dropdown">
+                    <button type="button" id="mode-display" class="btn dropdown-toggle" style="padding: 2px;" data-bs-toggle="dropdown">
                         Mode: Information
                     </button>
+                    <div id="radius-display"></div>
                     <ul class="dropdown-menu">
                         <li class="dropdown-header">Select a mode:</li>
-                        <li class = "dropdown-item"> Find 10 Nearest</li>
-                        <li class="dropdown-item">Search within radius</li>
+                        <li id="nearest-search" class="dropdown-item"> Find 10 Nearest</li>
+                        <li id="radius-search" class="dropdown-item">Search within radius</li>
                     </ul>
                 </div>
             </div>
@@ -22,9 +23,11 @@
     
     <div class="d-flex justify-content-end">
         <div class="search-panel">
-            <h3 style="padding: 5px; text-align: center;">Stadium Search</h3>
-            <input type="text" id="searchInput" class="search-box" placeholder="Search Stadiums..." style="margin: 2px;">
-            <div id="searchResults"></div>
+            <h3 style="padding: 5px; text-align: center;">Stadium Finder</h3>
+            <div id="show-information">
+                <input type="text" id="searchInput" class="search-box" placeholder="Search Stadiums..." style="margin: 2px;">
+                <div id="searchResults"></div>
+            </div>
             <button id="resetBtn" class="btn-reset">Reset View</button>
         </div>
     </div>

@@ -9,6 +9,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 let markers = {};
 let stadiumsData = {}
+let proximityLayer;
+let radiusLayer;
+let proximityMode = null;
+let searchMarker = null;
+let radiusCircle = null;
 
 console.log('Map Set up');
 
@@ -57,6 +62,10 @@ function addMarkersToMap(stadiums) {
         marker.bindPopup(popupcontent)
 
         markers[stadium.id] = marker;
+
+        marker.on('click', () => {
+            if(proximityMode) runProximitySearch(stadium)
+        })
 
     });
 
@@ -130,6 +139,154 @@ function setupResetListener() {
     });
 }
 
+function setupProximitySearch() {
+    //proximityLayer = L.layerGroup().addTo(map);
+    radiusLayer = L.layerGroup().addTo(map);
+    const mode_display = document.getElementById('mode-display')
+    const info_display = document.getElementById('show-information')
+    document.getElementById('radius-search').addEventListener('click', () => {
+        mode_display.innerHTML = `
+            Mode: Radius Search     
+        `;
+        document.getElementById("radius-display").innerHTML = `
+            <label id="radius-control" for="radius-input">
+                <br>Radius (km)
+            <input id="radius-input" type="number" min="1" max="20000" value="100">
+            </label>
+        `;
+        setProximityMode('radius');
+    });
+    document.getElementById('nearest-search').addEventListener('click', () => {
+        mode_display.innerHTML = `
+            Mode: Nearest Search   
+        `;
+        document.getElementById("radius-display").innerHTML = '';
+        setProximityMode('nearest');
+    });
+}
+
+function setProximityMode(mode) {
+    proximityMode = mode;
+    map.getContainer().style.cursor = proximityMode ? 'crosshair' : '';
+    //clearProximityResults(map);
+}
+
+async function runProximitySearch(stadium) {
+    if (!proximityMode) return;
+    console.log("Running proximity mode:", proximityMode);
+    const lat = stadium.properties.latitude;
+    const lng = stadium.properties.longitude;
+    const radiusKm = Number(document.getElementById('radius-input').value);
+    const isRadiusSearch = proximityMode === 'radius';
+    
+    /*
+    //const status = document.getElementById('proximity-status');
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        status.textContent = `${city.name} has invalid coordinates in the API response.`;
+        return;
+    }
+    
+    if (isRadiusSearch && (!Number.isFinite(radiusKm) || radiusKm <= 0 || radiusKm > 20000)) {
+        status.textContent = 'Enter a radius greater than 0 and no more than 20000 km.';
+        return;
+    }
+    
+
+    status.textContent = 'Searching…';
+    */
+    //clearProximityResults(map);
+    try {
+        let url = "/api/stadiums/";
+        if(isRadiusSearch) {
+            url += `radius/?lat=${lat}&lng=${lng}&distance=${radiusKm}`;
+        }
+        const response = await fetch(url);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
+        console.log("2");
+        const stadiums = data.features;
+        console.log(stadiums);
+        /*
+        const heading = isRadiusSearch
+            ? `${data.total_found} cities within ${data.radius_km} km of ${city.name}`
+            : `10 nearest cities to ${city.name}`;
+        */
+        //showProximityResults(cities, heading);
+
+        if (isRadiusSearch) {
+            console.log("Setting radius results");
+            map.setView([lat, lng], Math.max(map.getZoom(), 6), { animate: false });
+            radiusCircle = L.circle([lat, lng], {
+                radius: radiusKm * 1000,
+                color: '#198754',
+                fillOpacity: 0.08
+            }).addTo(map);
+            map.fitBounds(radiusCircle.getBounds(), {
+                padding: [30, 30],
+                animate: false
+            });
+            map.setView([lat, lng], map.getZoom(), { animate: false });
+            
+            addMarkersToMap(stadiums)
+            stadiums.forEach((stadium) => L.circleMarker([
+                stadium.properties.latitude, stadium.properties.longitude
+            ]).addTo(radiusLayer));
+
+        } else {
+            stadiums.forEach((city) => 
+                {
+                    const marker2 = L.marker([city.coordinates.lat, city.coordinates.lng]).addTo(proximityLayer);
+                    marker2.on('click', () => {
+                        map.setView([city.coordinates.lat, city.coordinates.lng], Math.max(map.getZoom(), 7), { animate: false });
+                        markers[city.id].openPopup();
+                    });
+                }
+            );
+        }
+        //status.textContent = 'Search complete.';
+        
+    } catch (error) {
+        //status.textContent = error.message;
+    }
+}
+
+function showProximityResults(cities, heading) {
+    /*
+    const results = document.getElementById('proximity-results');
+    results.replaceChildren();
+    const title = document.createElement('strong');
+    title.textContent = heading;
+    results.append(title);
+    const list = document.createElement('ol');
+    cities.forEach((city) => {
+        const item = document.createElement('li');
+        item.textContent = `${city.name}, ${city.country} — ${city.distance_km} km`;
+        item.onclick = function() 
+            {
+                map.setView([city.coordinates.lat, city.coordinates.lng], Math.max(map.getZoom(), 7), { animate: false });
+                markers[city.id].openPopup();
+            };
+        list.append(item);
+    });
+    results.append(list);
+    */
+}
+
+function clearProximityResults(map) {
+    if (searchMarker) map.removeLayer(searchMarker);
+    if (radiusCircle) map.removeLayer(radiusCircle);
+    searchMarker = radiusCircle = null;
+    proximityLayer?.clearLayers();
+    radiusLayer?.clearLayers();
+    document.getElementById('proximity-results').replaceChildren();
+    document.getElementById('proximity-status').innerHTML = 'Choose a search, then click a city marker.';
+    const allCityHeat = citiesData
+        .map(city => [city.latitude, city.longitude, 0.8])
+        .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
+    replaceHeatmap(allCityHeat, 'default');
+}
+
 // Initialize map on page load
 document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM loaded, initializing map...');
@@ -137,4 +294,5 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Setting up Search Box');
     setupSearchListener();
     setupResetListener();
+    setupProximitySearch();
 });
