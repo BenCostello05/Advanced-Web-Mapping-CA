@@ -37,7 +37,16 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
             ).order_by('distance')
 
             serializer = self.get_serializer(nearby_Stadiums, many=True)
-            return Response(serializer.data)
+
+            for data, stadium in zip(serializer.data["features"], nearby_Stadiums):
+                data['distance_km'] = round(stadium.distance.km, 2)
+
+            return Response({
+                "radius_km": distance_km,
+                "total_found": len(serializer.data["features"]),
+                "stadiums": serializer.data,
+            })
+
 
         except (ValueError, TypeError):
             return Response(

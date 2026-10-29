@@ -142,8 +142,8 @@ function setupResetListener() {
 function setupProximitySearch() {
     //proximityLayer = L.layerGroup().addTo(map);
     radiusLayer = L.layerGroup().addTo(map);
-    const mode_display = document.getElementById('mode-display')
-    const info_display = document.getElementById('show-information')
+    const mode_display = document.getElementById('mode-display');
+    const info_display = document.getElementById('show-search');
     document.getElementById('radius-search').addEventListener('click', () => {
         mode_display.innerHTML = `
             Mode: Radius Search     
@@ -154,6 +154,7 @@ function setupProximitySearch() {
             <input id="radius-input" type="number" min="1" max="20000" value="100">
             </label>
         `;
+        info_display.innerHTML = '';
         setProximityMode('radius');
     });
     document.getElementById('nearest-search').addEventListener('click', () => {
@@ -161,6 +162,7 @@ function setupProximitySearch() {
             Mode: Nearest Search   
         `;
         document.getElementById("radius-display").innerHTML = '';
+        info_display.innerHTML = '';
         setProximityMode('nearest');
     });
 }
@@ -204,15 +206,12 @@ async function runProximitySearch(stadium) {
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
-        console.log("2");
-        const stadiums = data.features;
-        console.log(stadiums);
-        /*
+        const stadiums = data.stadiums.features;
         const heading = isRadiusSearch
-            ? `${data.total_found} cities within ${data.radius_km} km of ${city.name}`
-            : `10 nearest cities to ${city.name}`;
-        */
-        //showProximityResults(cities, heading);
+            ? `${data.total_found} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
+            : `10 nearest cities to ${stadium.properties.name}`;
+    
+        showProximityResults(stadiums, heading);
 
         if (isRadiusSearch) {
             console.log("Setting radius results");
@@ -227,8 +226,8 @@ async function runProximitySearch(stadium) {
                 animate: false
             });
             map.setView([lat, lng], map.getZoom(), { animate: false });
-            
             addMarkersToMap(stadiums)
+            markers[stadium.id].openPopup();
             stadiums.forEach((stadium) => L.circleMarker([
                 stadium.properties.latitude, stadium.properties.longitude
             ]).addTo(radiusLayer));
@@ -251,26 +250,26 @@ async function runProximitySearch(stadium) {
     }
 }
 
-function showProximityResults(cities, heading) {
-    /*
-    const results = document.getElementById('proximity-results');
+function showProximityResults(stadiums, heading) {
+    console.log("Displaying results");
+    const results = document.getElementById('show-proximity');
     results.replaceChildren();
     const title = document.createElement('strong');
     title.textContent = heading;
     results.append(title);
     const list = document.createElement('ol');
-    cities.forEach((city) => {
+    stadiums.forEach((stadium) => {
         const item = document.createElement('li');
-        item.textContent = `${city.name}, ${city.country} — ${city.distance_km} km`;
+        item.textContent = `${stadium.properties.name} — ${stadium.distance_km} km`;
         item.onclick = function() 
             {
-                map.setView([city.coordinates.lat, city.coordinates.lng], Math.max(map.getZoom(), 7), { animate: false });
-                markers[city.id].openPopup();
+                map.setView([stadium.properties.latitude, stadium.properties.longitude], Math.max(map.getZoom(), 7), { animate: false });
+                markers[stadium.id].openPopup();
             };
         list.append(item);
     });
     results.append(list);
-    */
+    
 }
 
 function clearProximityResults(map) {
