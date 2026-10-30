@@ -150,6 +150,7 @@ function setupModeSearch() {
     proximityLayer = L.layerGroup().addTo(map);
     const mode_display = document.getElementById('mode-display');
     const info_display = document.getElementById('show-search');
+    const search_info = document.getElementById('search-info');
     document.getElementById('radius-search').addEventListener('click', () => {
         if(proximityMode != 'radius') {
             mode_display.innerHTML = `
@@ -162,6 +163,10 @@ function setupModeSearch() {
                 </label>
             `;
             info_display.innerHTML = '';
+
+            search_info.innerHTML = `
+                Click a Stadium marker to get stadiums in the selected radius
+            `;
             setSearchMode('radius');
         }
     });
@@ -172,6 +177,11 @@ function setupModeSearch() {
             `;
             document.getElementById("radius-display").innerHTML = '';
             info_display.innerHTML = '';
+
+            search_info.innerHTML = `
+               Click a Stadium marker to get the 10 nearest stadiums
+            `;
+
             setSearchMode('nearest');
         }
     });
@@ -185,6 +195,9 @@ function setupModeSearch() {
             info_display.innerHTML = `
                 <input type="text" id="searchInput" class="search-box" placeholder="Search Stadiums..." style="margin: 2px;">
                 <div id="searchResults"></div>
+            `;
+            search_info.innerHTML = `
+                Click a Stadium Marker to view it's details
             `;
             setSearchMode(null);
         }
@@ -212,9 +225,9 @@ async function runProximitySearch(stadium) {
         radiusKm = Number(document.getElementById('radius-input').value);
     }
     
-    /*
-    //const status = document.getElementById('proximity-status');
+    const status = document.getElementById('search-info');
 
+    /*
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
         status.textContent = `${city.name} has invalid coordinates in the API response.`;
         return;
@@ -224,10 +237,10 @@ async function runProximitySearch(stadium) {
         status.textContent = 'Enter a radius greater than 0 and no more than 20000 km.';
         return;
     }
+    */
     
 
     status.textContent = 'Searching…';
-    */
     clearProximityResults(map);
     try {
         let url = "/api/stadiums/";
@@ -245,6 +258,7 @@ async function runProximitySearch(stadium) {
             ? `${data.total_found} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
             : `10 nearest stadiums to ${stadium.properties.name}`;
 
+        status.textContent = '';
         if (isRadiusSearch) {
             showProximityResults(stadiums, heading);
             console.log("Setting radius results");
@@ -281,12 +295,9 @@ async function runProximitySearch(stadium) {
                 }
             );
         }
-        //status.textContent = 'Search complete.';
         proximityComplete = true;
-
-        
     } catch (error) {
-        //status.textContent = error.message;
+        status.textContent = error.message;
     }
 }
 
