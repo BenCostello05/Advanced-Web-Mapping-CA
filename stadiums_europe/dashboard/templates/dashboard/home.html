@@ -8,11 +8,12 @@
             <div class="card-body"> 
                 <div class="dropdown">
                     <button type="button" id="mode-display" class="btn dropdown-toggle" style="padding: 2px;" data-bs-toggle="dropdown">
-                        Mode: Information
+                        Mode: Explore
                     </button>
                     <div id="radius-display"></div>
                     <ul class="dropdown-menu">
                         <li class="dropdown-header">Select a mode:</li>
+                        <li id="explore-search" class="dropdown-item"> Explore</li>
                         <li id="nearest-search" class="dropdown-item"> Find 10 Nearest</li>
                         <li id="radius-search" class="dropdown-item">Search within radius</li>
                     </ul>
@@ -29,7 +30,7 @@
                 <div id="searchResults"></div>
             </div>
             <div id="show-proximity"></div>
-            <button id="resetBtn" class="btn-reset">Reset View</button>
+            <button id="resetBtn" class="btn-reset">Reset</button>
         </div>
     </div>
     <div id="map"></div>
