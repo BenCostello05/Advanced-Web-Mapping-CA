@@ -47,7 +47,6 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
                 "stadiums": serializer.data,
             })
 
-
         except (ValueError, TypeError):
             return Response(
                 {'error': 'Invalid coordinates or distance'},

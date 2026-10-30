@@ -204,12 +204,13 @@ function setSearchMode(mode) {
 async function runProximitySearch(stadium) {
     if (!proximityMode) return;
     console.log("Running proximity mode:", proximityMode);
+    let radiusKm = 0;
     const lat = stadium.properties.latitude;
     const lng = stadium.properties.longitude;
-    if(proximityMode == 'radius') {
-        const radiusKm = Number(document.getElementById('radius-input').value);
-    }
     const isRadiusSearch = proximityMode === 'radius';
+    if(isRadiusSearch) {
+        radiusKm = Number(document.getElementById('radius-input').value);
+    }
     
     /*
     //const status = document.getElementById('proximity-status');
@@ -243,10 +244,9 @@ async function runProximitySearch(stadium) {
         const heading = isRadiusSearch
             ? `${data.total_found} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
             : `10 nearest stadiums to ${stadium.properties.name}`;
-        
-        showProximityResults(stadiums.slice(1,11), heading);
 
         if (isRadiusSearch) {
+            showProximityResults(stadiums, heading);
             console.log("Setting radius results");
             map.setView([lat, lng], Math.max(map.getZoom(), 6), { animate: false });
             radiusCircle = L.circle([lat, lng], {
@@ -263,6 +263,7 @@ async function runProximitySearch(stadium) {
             addMarkersToMap(stadiums);
             markers[stadium.id].openPopup();
         } else {
+            showProximityResults(stadiums.slice(1,11), heading);
             addMarkersToMap(stadiums);
             map.setView([lat, lng], Math.max(map.getZoom(), 8), { animate: false });
             const point_marker = L.circleMarker([stadiums[0].properties.latitude, stadiums[0].properties.longitude], {fillColor: '#5eff00', color: '#319705',}).addTo(proximityLayer);
