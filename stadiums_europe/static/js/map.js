@@ -10,7 +10,6 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 let markers = {};
 let stadiumsData = {}
 let proximityLayer;
-let radiusLayer;
 let proximityMode = null;
 let radiusCircle = null;
 let proximityComplete = false;
@@ -148,8 +147,7 @@ function resetMap(){
 }
 
 function setupModeSearch() {
-    //proximityLayer = L.layerGroup().addTo(map);
-    radiusLayer = L.layerGroup().addTo(map);
+    proximityLayer = L.layerGroup().addTo(map);
     const mode_display = document.getElementById('mode-display');
     const info_display = document.getElementById('show-search');
     document.getElementById('radius-search').addEventListener('click', () => {
@@ -188,7 +186,7 @@ function setupModeSearch() {
                 <input type="text" id="searchInput" class="search-box" placeholder="Search Stadiums..." style="margin: 2px;">
                 <div id="searchResults"></div>
             `;
-                setSearchMode(null);
+            setSearchMode(null);
         }
     })
 }
@@ -208,7 +206,9 @@ async function runProximitySearch(stadium) {
     console.log("Running proximity mode:", proximityMode);
     const lat = stadium.properties.latitude;
     const lng = stadium.properties.longitude;
-    const radiusKm = Number(document.getElementById('radius-input').value);
+    if(proximityMode == 'radius') {
+        const radiusKm = Number(document.getElementById('radius-input').value);
+    }
     const isRadiusSearch = proximityMode === 'radius';
     
     /*
@@ -233,15 +233,18 @@ async function runProximitySearch(stadium) {
         if(isRadiusSearch) {
             url += `radius/?lat=${lat}&lng=${lng}&distance=${radiusKm}`;
         }
+        else {
+            url += `nearest/?lat=${lat}&lng=${lng}`;
+        }
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
         const stadiums = data.stadiums.features;
         const heading = isRadiusSearch
             ? `${data.total_found} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
-            : `10 nearest cities to ${stadium.properties.name}`;
+            : `10 nearest stadiums to ${stadium.properties.name}`;
         
-        showProximityResults(stadiums, heading);
+        showProximityResults(stadiums.slice(1,11), heading);
 
         if (isRadiusSearch) {
             console.log("Setting radius results");
@@ -259,14 +262,20 @@ async function runProximitySearch(stadium) {
             map.setView([lat, lng], map.getZoom(), { animate: false });
             addMarkersToMap(stadiums);
             markers[stadium.id].openPopup();
-
         } else {
-            stadiums.forEach((city) => 
+            addMarkersToMap(stadiums);
+            map.setView([lat, lng], Math.max(map.getZoom(), 8), { animate: false });
+            const point_marker = L.circleMarker([stadiums[0].properties.latitude, stadiums[0].properties.longitude], {fillColor: '#5eff00', color: '#319705',}).addTo(proximityLayer);
+            point_marker.on('click', () => {
+                map.setView([stadiums[0].properties.latitude, stadiums[0].properties.longitude], Math.max(map.getZoom(), 7), { animate: false });
+                markers[stadiums[0].id].openPopup();
+            });
+            stadiums.slice(1,11).forEach((stadium) => 
                 {
-                    const marker2 = L.marker([city.coordinates.lat, city.coordinates.lng]).addTo(proximityLayer);
+                    const marker2 = L.marker([stadium.properties.latitude, stadium.properties.longitude]).addTo(proximityLayer);
                     marker2.on('click', () => {
-                        map.setView([city.coordinates.lat, city.coordinates.lng], Math.max(map.getZoom(), 7), { animate: false });
-                        markers[city.id].openPopup();
+                        map.setView([stadium.properties.latitude, stadium.properties.longitude], Math.max(map.getZoom(), 7), { animate: false });
+                        markers[stadium.id].openPopup();
                     });
                 }
             );
@@ -306,7 +315,6 @@ function clearProximityResults() {
     if (radiusCircle) map.removeLayer(radiusCircle);
     radiusCircle = null;
     proximityLayer?.clearLayers();
-    radiusLayer?.clearLayers();
     proximityComplete = false;
     document.getElementById('show-proximity').replaceChildren();
     //document.getElementById('proximity-status').innerHTML = 'Choose a search, then click a city marker.';

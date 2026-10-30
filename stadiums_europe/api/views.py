@@ -53,3 +53,38 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
                 {'error': 'Invalid coordinates or distance'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+        
+    @action(detail=False, methods=['get'])
+    def nearest(self,request):
+        lat = request.query_params.get('lat')
+        lng = request.query_params.get('lng')
+
+        if not lat or not lng:
+            return Response(
+                {'error': 'lat, lng and distance parameters are required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            point = Point(float(lng), float(lat), srid=4326)
+
+            nearest_Stadiums = Stadium.objects.annotate(
+                distance=Distance('location', point)
+            ).order_by('distance')[0:11]
+
+            serializer = self.get_serializer(nearest_Stadiums, many=True)
+
+            for index, (data, stadium) in enumerate(zip(serializer.data["features"], nearest_Stadiums), 0):
+                data['distance_km'] = round(stadium.distance.km, 2)
+                data["rank"] = index;
+            
+            return Response({
+                "total_found": len(serializer.data["features"]),
+                "stadiums": serializer.data,
+            })
+        
+        except (ValueError, TypeError):
+            return Response(
+                {'error': 'Invalid coordinates or distance'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
