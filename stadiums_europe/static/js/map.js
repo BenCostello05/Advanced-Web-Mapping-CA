@@ -10,9 +10,10 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 let markers = {};
 let stadiumsData = {}
 let proximityLayer;
-let proximityMode = null;
+let searchMode = null;
 let radiusCircle = null;
 let proximityComplete = false;
+let areaPoints = []
 
 console.log('Map Set up');
 
@@ -134,7 +135,7 @@ function setupResetListener() {
 }
 
 function resetMap(){
-    if(proximityMode){
+    if(searchMode){
         clearProximityResults();
     }
     else {
@@ -152,7 +153,7 @@ function setupModeSearch() {
     const info_display = document.getElementById('show-search');
     const search_info = document.getElementById('search-info');
     document.getElementById('radius-search').addEventListener('click', () => {
-        if(proximityMode != 'radius') {
+        if(searchMode != 'radius') {
             mode_display.innerHTML = `
                 Mode: Radius Search     
             `;
@@ -171,7 +172,7 @@ function setupModeSearch() {
         }
     });
     document.getElementById('nearest-search').addEventListener('click', () => {
-        if(proximityMode != 'nearest') {
+        if(searchMode != 'nearest') {
             mode_display.innerHTML = `
                 Mode: Nearest Search   
             `;
@@ -187,7 +188,7 @@ function setupModeSearch() {
     });
 
     document.getElementById('explore-search').addEventListener('click', () => {
-        if(proximityMode){
+        if(searchMode){
             mode_display.innerHTML = `
                 Mode: Explore
             `;
@@ -201,26 +202,46 @@ function setupModeSearch() {
             `;
             setSearchMode(null);
         }
-    })
+    });
+
+    document.getElementById('area-search').addEventListener('click', () => {
+        if(searchMode != 'area') {
+            mode_display.innerHTML = `
+                Mode: Area Search   
+            `;
+            document.getElementById("radius-display").innerHTML = '';
+            info_display.innerHTML = '';
+
+            search_info.innerHTML = `
+               Click 4 points to create an area
+            `;
+
+            setSearchMode('area');
+        }
+    });
 }
 
 function setSearchMode(mode) {
-    proximityMode = mode;
-    if(!proximityMode){
+    searchMode = mode;
+    if(!searchMode){
         setupSearchListener();
     }
-    map.getContainer().style.cursor = proximityMode ? 'crosshair' : '';
+
+    if(searchMode === 'area'){
+        map.on('click', mapAreaSearchPoints)
+    }
+    map.getContainer().style.cursor = searchMode ? 'crosshair' : '';
     clearProximityResults();
     resetMap();
 }
 
 async function runProximitySearch(stadium) {
-    if (!proximityMode) return;
-    console.log("Running proximity mode:", proximityMode);
+    if (searchMode === null || searchMode === 'area') return;
+    console.log("Running proximity mode:", searchMode);
     let radiusKm = 0;
     const lat = stadium.properties.latitude;
     const lng = stadium.properties.longitude;
-    const isRadiusSearch = proximityMode === 'radius';
+    const isRadiusSearch = searchMode === 'radius';
     if(isRadiusSearch) {
         radiusKm = Number(document.getElementById('radius-input').value);
     }
@@ -301,6 +322,49 @@ async function runProximitySearch(stadium) {
     }
 }
 
+async function runAreaSearch(){
+    if(searchMode !== 'area') return;
+     console.log("Running area search:");
+
+    const status = document.getElementById('search-info');
+
+
+    status.textContent = 'Searching…';
+    //clearProximityResults(map);
+    try {
+
+        let url = `/api/stadiums/within_bounds/?points=${encodeURIComponent(JSON.stringify(areaPoints))}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
+        
+
+        console.log(data);
+        /*
+        const stadiums = data.stadiums.features;
+        const heading = isRadiusSearch
+            ? `${data.total_found} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
+            : `10 nearest stadiums to ${stadium.properties.name}`;
+
+        status.textContent = '';
+        */
+    } catch (error) {
+        status.textContent = error.message;
+    }
+
+}
+
+function mapAreaSearchPoints(event){
+    areaPoints.push([event.latlng.lat, event.latlng.lng]);
+    //const marker = L.circleMarker([event.latlng.lat, event.latlng.lng])
+    if(areaPoints.length === 4){
+        map.off('click',mapAreaSearchPoints);
+        runAreaSearch();
+    }
+}
+
+
+
 function showProximityResults(stadiums, heading) {
     console.log("Displaying results");
     const results = document.getElementById('show-proximity');
@@ -329,10 +393,8 @@ function clearProximityResults() {
     proximityLayer?.clearLayers();
     proximityComplete = false;
     document.getElementById('show-proximity').replaceChildren();
-    //document.getElementById('proximity-status').innerHTML = 'Choose a search, then click a city marker.';
 }
 
-// Initialize map on page load
 document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM loaded, initializing map...');
     initMap();

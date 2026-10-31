@@ -2,9 +2,10 @@ from django.shortcuts import render
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.contrib.gis.geos import Point
+from django.contrib.gis.geos import Point, Polygon
 from django.contrib.gis.db.models.functions import Distance
 from django.contrib.gis.measure import D
+import json
 
 
 from stadiums.models import Stadium
@@ -85,5 +86,37 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
         except (ValueError, TypeError):
             return Response(
                 {'error': 'Invalid coordinates or distance'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+    @action(detail=False, methods=['get'])
+    def within_bounds(self, request):
+
+        points = json.loads(request.query_params.get('points'))
+
+        if len(points) != 4:
+            return Response(
+                {'error : 4 points are required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        point1 = (points[0][1], points[0][0])
+        point2 = (points[1][1], points[1][0])
+        point3 = (points[2][1], points[2][0])
+        point4 = (points[3][1], points[3][0])
+
+        containment_boundary = Polygon((point1,point2,point3,point4,point1),srid=4326)
+
+        try:
+            stadiums_in_bounds = Stadium.objects.filter(
+                location__within=containment_boundary
+            )
+
+            serializer = self.get_serializer(stadiums_in_bounds, many=True)
+            return Response(serializer.data)
+
+        except (ValueError, TypeError):
+            return Response(
+                {'error': 'Invalid bounding box coordinates'},
                 status=status.HTTP_400_BAD_REQUEST
             )
