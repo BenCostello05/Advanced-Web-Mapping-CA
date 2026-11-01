@@ -13,9 +13,13 @@ let proximityLayer;
 let searchMode = null;
 let radiusCircle = null;
 let proximityComplete = false;
-let areaPoints = []
+let areaPoints = [];
 let areaPolygon = null;
 let cityCount = 0;
+let distancePoints = [];
+let distanceLayer;
+let distanceLine = null;
+let distanceComplete = false;
 
 console.log('Map Set up');
 
@@ -66,8 +70,12 @@ function addMarkersToMap(stadiums) {
 
         markers[stadium.id] = marker;
 
-        marker.on('click', () => {
+        marker.on('click', (event) => {
             if(!proximityComplete) runProximitySearch(stadium)
+            if(!distanceComplete) {
+                marker.closePopup();
+                mapDistancePoints(event);
+            }
         })
 
     });
@@ -153,6 +161,7 @@ function resetMap(){
 function setupModeSearch() {
     proximityLayer = L.layerGroup().addTo(map);
     areaLayer = L.layerGroup().addTo(map);
+    distanceLayer = L.layerGroup().addTo(map);
     const mode_display = document.getElementById('mode-display');
     const info_display = document.getElementById('show-search');
     const search_info = document.getElementById('search-info');
@@ -223,6 +232,23 @@ function setupModeSearch() {
             setSearchMode('area');
         }
     });
+
+    document.getElementById('distance-search').addEventListener('click', () => {
+        if(searchMode != 'distance') {
+            mode_display.innerHTML = `
+                Mode: Distance 
+            `;
+            document.getElementById("radius-display").innerHTML = '';
+            info_display.innerHTML = '';
+
+            search_info.innerHTML = `
+               Click 2 points to get the distance between them in KM
+            `;
+
+            setSearchMode('distance');
+        }
+    });
+
 }
 
 function setSearchMode(mode) {
@@ -241,7 +267,7 @@ function setSearchMode(mode) {
 }
 
 async function runProximitySearch(stadium) {
-    if (searchMode === null || searchMode === 'area') return;
+    if (searchMode === null || searchMode === 'area' || searchMode === 'distance') return;
     console.log("Running proximity mode:", searchMode);
     let radiusKm = 0;
     const lat = stadium.properties.latitude;
@@ -326,7 +352,7 @@ async function runProximitySearch(stadium) {
 
 async function runAreaSearch(){
     if(searchMode !== 'area') return;
-        console.log("Running area search:");
+    console.log("Running area search:");
 
     let invalidPoint = false;
     const status = document.getElementById('search-info');
@@ -382,6 +408,60 @@ async function runAreaSearch(){
 
 }
 
+async function runDistanceCheck() {
+    if(searchMode !== 'distance') return;
+    console.log("Finding distance");
+
+    let invalidPoint = false;
+    const status = document.getElementById('search-info');
+
+    distancePoints.forEach((point, index) => {
+        if(!Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
+            status.textContent = `Point ${index + 1} has invalid coordinates in the API response.`;
+            invalidPoint = True
+        }
+    })
+
+    if(invalidPoint){
+        return
+    }
+
+    if(distancePoints.length !== 2) {
+        status.textContent = `${distancePoints.length} points selected - 2 points required`;
+        return;
+    }
+
+    status.textContent = 'Calculating…';
+    try {
+
+        let url = `/api/stadiums/distance/?points=${encodeURIComponent(JSON.stringify(distancePoints))}`;
+        let heading;
+        const response = await fetch(url);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
+
+        const distance_km = data.distance_km;
+        
+        status.textContent = '';
+        document.getElementById('show-results').innerHTML = `Distance is ${distance_km}km`
+
+        distanceLine = L.polyline(distancePoints, {
+                color: '#ff0000',
+                interactive: false
+            }).addTo(distanceLayer);
+        
+        map.fitBounds(distanceLine.getBounds(), {
+                padding: [30, 30],
+                animate: false
+        });
+
+        distanceComplete = true;
+        
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+
 function mapAreaSearchPoints(event){
     areaPoints.push([event.latlng.lat, event.latlng.lng]);
     const marker = L.circleMarker([event.latlng.lat, event.latlng.lng], {
@@ -393,6 +473,19 @@ function mapAreaSearchPoints(event){
     if(areaPoints.length === 4){
         map.off('click',mapAreaSearchPoints);
         runAreaSearch();
+    }
+}
+
+function mapDistancePoints(event){
+    distancePoints.push([event.latlng.lat, event.latlng.lng]);
+    const marker = L.circleMarker([event.latlng.lat, event.latlng.lng], {
+        radius: 6,
+        fillColor: '#ff2600',
+        color: '#972705',
+        interactive: false,
+    }).addTo(distanceLayer);
+    if(distancePoints.length === 2) {
+        runDistanceCheck();
     }
 }
 

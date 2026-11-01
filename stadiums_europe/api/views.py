@@ -126,3 +126,40 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
                 {'error': 'Invalid bounding box coordinates'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+        
+    @action(detail=False, methods=['get'])
+    def distance(self, request):
+
+        points = json.loads(request.query_params.get('points'))
+
+        if len(points) != 2:
+            return Response(
+                {'error : 2 points are required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            point1 = Point(float(points[0][1]), float(points[0][0]), srid=4326)
+            point2 = Point(float(points[1][1]), float(points[1][0]), srid=4326)
+
+            distance_stadiums = Stadium.objects.filter(
+                location=point2
+            ).annotate(
+                distance=Distance('location', point1)
+            )
+
+            distance_km = round(distance_stadiums[0].distance.km,2)
+            
+            return Response({
+                "distance_km": distance_km,
+            })
+        
+        except (ValueError, TypeError):
+            return Response(
+                {'error': 'Invalid coordinates or distance'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+        
