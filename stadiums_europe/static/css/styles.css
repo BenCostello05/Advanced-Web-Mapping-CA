@@ -74,10 +74,12 @@ body {
 }
 
 .dropdown-menu {
-    width:100%;
-    min-width: 0px;
+    top: 100% !important;
+    width:fit-content;
+    min-width: 0px; 
+    left: 50% !important;
+    transform: translateX(-50%) !important;
 }
-
 
 .search-panel {
     position: absolute;

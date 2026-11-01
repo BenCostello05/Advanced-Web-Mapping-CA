@@ -2,7 +2,7 @@
 
 const map = L.map('map').setView([54.5, 15.2], 4);
 
-// Add tile layers
+
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap contributors'
 }).addTo(map);
@@ -253,9 +253,8 @@ async function runProximitySearch(stadium) {
     
     const status = document.getElementById('search-info');
 
-    /*
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-        status.textContent = `${city.name} has invalid coordinates in the API response.`;
+        status.textContent = `${stadium.properties.name} has invalid coordinates in the API response.`;
         return;
     }
     
@@ -263,11 +262,9 @@ async function runProximitySearch(stadium) {
         status.textContent = 'Enter a radius greater than 0 and no more than 20000 km.';
         return;
     }
-    */
     
 
     status.textContent = 'Searching…';
-    clearResults(map);
     try {
         let url = "/api/stadiums/";
         if(isRadiusSearch) {
@@ -329,13 +326,28 @@ async function runProximitySearch(stadium) {
 
 async function runAreaSearch(){
     if(searchMode !== 'area') return;
-     console.log("Running area search:");
+        console.log("Running area search:");
 
+    let invalidPoint = false;
     const status = document.getElementById('search-info');
 
+    areaPoints.forEach((point, index) => {
+        if(!Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
+            status.textContent = `Point ${index + 1} has invalid coordinates in the API response.`;
+            invalidPoint = True
+        }
+    })
+
+    if(invalidPoint){
+        return
+    }
+
+    if(areaPoints.length !== 4) {
+        status.textContent = `${areaPoints.length} points selected - 4 points required`;
+        return;
+    }
 
     status.textContent = 'Searching…';
-    //clearProximityResults(map);
     try {
 
         let url = `/api/stadiums/within_bounds/?points=${encodeURIComponent(JSON.stringify(areaPoints))}`;
