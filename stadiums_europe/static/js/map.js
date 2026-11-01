@@ -72,7 +72,7 @@ function addMarkersToMap(stadiums) {
 
         marker.on('click', (event) => {
             if(!proximityComplete) runProximitySearch(stadium)
-            if(!distanceComplete) {
+            if(!distanceComplete && searchMode === 'distance') {
                 marker.closePopup();
                 mapDistancePoints(event);
             }
@@ -154,6 +154,7 @@ function resetMap(){
         document.getElementById('searchResults').innerHTML = '';
     }
     map.setView([54.5, 15.2], 4);
+    setInfoText();
     addMarkersToMap(stadiumsData);
     map.closePopup();
 }
@@ -164,7 +165,6 @@ function setupModeSearch() {
     distanceLayer = L.layerGroup().addTo(map);
     const mode_display = document.getElementById('mode-display');
     const info_display = document.getElementById('show-search');
-    const search_info = document.getElementById('search-info');
     document.getElementById('radius-search').addEventListener('click', () => {
         if(searchMode != 'radius') {
             mode_display.innerHTML = `
@@ -178,9 +178,6 @@ function setupModeSearch() {
             `;
             info_display.innerHTML = '';
 
-            search_info.innerHTML = `
-                Click a Stadium marker to get stadiums in the selected radius
-            `;
             setSearchMode('radius');
         }
     });
@@ -191,10 +188,6 @@ function setupModeSearch() {
             `;
             document.getElementById("radius-display").innerHTML = '';
             info_display.innerHTML = '';
-
-            search_info.innerHTML = `
-               Click a Stadium marker to get the 10 nearest stadiums
-            `;
 
             setSearchMode('nearest');
         }
@@ -210,9 +203,7 @@ function setupModeSearch() {
                 <input type="text" id="searchInput" class="search-box" placeholder="Search Stadiums..." style="margin: 2px;">
                 <div id="searchResults"></div>
             `;
-            search_info.innerHTML = `
-                Click a Stadium Marker to view it's details
-            `;
+
             setSearchMode(null);
         }
     });
@@ -225,10 +216,6 @@ function setupModeSearch() {
             document.getElementById("radius-display").innerHTML = '';
             info_display.innerHTML = '';
 
-            search_info.innerHTML = `
-               Click 4 points to create an area
-            `;
-
             setSearchMode('area');
         }
     });
@@ -240,10 +227,6 @@ function setupModeSearch() {
             `;
             document.getElementById("radius-display").innerHTML = '';
             info_display.innerHTML = '';
-
-            search_info.innerHTML = `
-               Click 2 points to get the distance between them in KM
-            `;
 
             setSearchMode('distance');
         }
@@ -262,8 +245,45 @@ function setSearchMode(mode) {
         map.on('click', mapAreaSearchPoints);
     }
     map.getContainer().style.cursor = searchMode ? 'crosshair' : '';
+    setInfoText();
     clearResults();
     resetMap();
+}
+
+function setInfoText(){
+    const search_info = document.getElementById('search-info');
+    switch (searchMode) {
+        case 'radius':
+            search_info.innerHTML = `
+                Click a Stadium marker to get stadiums in the selected radius
+            `;
+            return;
+
+        case 'nearest':
+            search_info.innerHTML = `
+                Click a Stadium marker to get the 10 nearest stadiums
+            `;
+            return;
+
+        case 'area':
+            search_info.innerHTML = `
+                Click 4 points to create an area
+            `;
+            return;
+        
+        case 'distance':
+            search_info.innerHTML = `
+                Click 2 markers to get the distance between them in KM
+            `;
+            return;
+        
+        default:
+            search_info.innerHTML = `
+                Click a Stadium Marker to view it's details
+            `;
+            return;
+            
+    }
 }
 
 async function runProximitySearch(stadium) {
@@ -463,6 +483,7 @@ async function runDistanceCheck() {
 }
 
 function mapAreaSearchPoints(event){
+    if(searchMode !== 'area') return;
     areaPoints.push([event.latlng.lat, event.latlng.lng]);
     const marker = L.circleMarker([event.latlng.lat, event.latlng.lng], {
         radius: 4,
@@ -477,6 +498,7 @@ function mapAreaSearchPoints(event){
 }
 
 function mapDistancePoints(event){
+    if(searchMode !== 'distance') return;
     distancePoints.push([event.latlng.lat, event.latlng.lng]);
     const marker = L.circleMarker([event.latlng.lat, event.latlng.lng], {
         radius: 6,
@@ -521,12 +543,16 @@ function showResults(stadiums, heading) {
 function clearResults() {
     if (radiusCircle) map.removeLayer(radiusCircle);
     areaLayer?.clearLayers();
+    distanceLayer?.clearLayers();
     radiusCircle = null;
+    distanceLine = null;
     areaPolygon = null;
     proximityLayer?.clearLayers();
     proximityComplete = false;
+    distanceComplete = false;
     document.getElementById('show-results').replaceChildren();
     areaPoints = [];
+    distancePoints = [];
     if(searchMode === 'area'){
         map.on('click', mapAreaSearchPoints)
     }
