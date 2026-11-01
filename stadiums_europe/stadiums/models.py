@@ -16,3 +16,6 @@ class Stadium(models.Model):
     def __str__(self):
         return f"{self.name}"
 
+    class Meta:
+        db_table = 'stadiums'
+

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'dashboard',
     'rest_framework',
     'rest_framework_gis',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -149,6 +150,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 100,
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 STATICFILES_DIRS = [BASE_DIR / 'static']

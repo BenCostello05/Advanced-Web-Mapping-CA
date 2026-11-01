@@ -16,6 +16,11 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = StadiumSeralizer
     pagination_class = None
 
+    def get_queryset(self):
+        queryset = Stadium.objects.all()
+
+        return queryset
+
     @action(detail=False, methods=['get'])
     def radius(self,request):
         lat = request.query_params.get('lat')
