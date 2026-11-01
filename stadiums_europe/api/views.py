@@ -100,12 +100,10 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        point1 = (points[0][1], points[0][0])
-        point2 = (points[1][1], points[1][0])
-        point3 = (points[2][1], points[2][0])
-        point4 = (points[3][1], points[3][0])
+        polygon_points = [(point[1], point[0]) for point in points]
+        polygon_points.append(polygon_points[0])
 
-        containment_boundary = Polygon((point1,point2,point3,point4,point1),srid=4326)
+        containment_boundary = Polygon(polygon_points,srid=4326)
 
         try:
             stadiums_in_bounds = Stadium.objects.filter(
@@ -113,7 +111,10 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
             )
 
             serializer = self.get_serializer(stadiums_in_bounds, many=True)
-            return Response(serializer.data)
+            return Response({
+                "total_found": len(serializer.data["features"]),
+                "stadiums": serializer.data,
+            })
 
         except (ValueError, TypeError):
             return Response(

@@ -123,16 +123,34 @@ body {
     cursor: pointer;
 }
 
-#show-proximity{
+#show-results{
     margin-top: 10px; 
     max-height: 300px; 
     overflow-y: auto;
     white-space: nowrap;
 }
 
-#show-proximity li {
+#show-results li {
     padding: 8px; 
     border-bottom: 1px solid #eee; 
     cursor: pointer;
+}
+
+
+.info-box {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0px 2px 10px black;
+    z-index: 1000;
+    width:fit-content;
+    font-size: 13px;
+}
+
+.info-box p {
+    margin: 0px;
 }
 

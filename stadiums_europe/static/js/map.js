@@ -14,6 +14,8 @@ let searchMode = null;
 let radiusCircle = null;
 let proximityComplete = false;
 let areaPoints = []
+let areaPolygon = null;
+let cityCount = 0;
 
 console.log('Map Set up');
 
@@ -44,7 +46,8 @@ function addMarkersToMap(stadiums) {
     Object.values(markers).forEach(marker => map.removeLayer(marker));
 
     markers = {};
-
+    cityCount = stadiums.length;
+    document.getElementById('stadiumCount').textContent = cityCount;
     stadiums.forEach(stadium => {
         const coords = stadium.geometry.coordinates;
 
@@ -136,7 +139,7 @@ function setupResetListener() {
 
 function resetMap(){
     if(searchMode){
-        clearProximityResults();
+        clearResults();
     }
     else {
         document.getElementById('searchInput').value = '';
@@ -149,6 +152,7 @@ function resetMap(){
 
 function setupModeSearch() {
     proximityLayer = L.layerGroup().addTo(map);
+    areaLayer = L.layerGroup().addTo(map);
     const mode_display = document.getElementById('mode-display');
     const info_display = document.getElementById('show-search');
     const search_info = document.getElementById('search-info');
@@ -223,15 +227,16 @@ function setupModeSearch() {
 
 function setSearchMode(mode) {
     searchMode = mode;
+    map.off('click', mapAreaSearchPoints);
     if(!searchMode){
         setupSearchListener();
     }
 
     if(searchMode === 'area'){
-        map.on('click', mapAreaSearchPoints)
+        map.on('click', mapAreaSearchPoints);
     }
     map.getContainer().style.cursor = searchMode ? 'crosshair' : '';
-    clearProximityResults();
+    clearResults();
     resetMap();
 }
 
@@ -262,7 +267,7 @@ async function runProximitySearch(stadium) {
     
 
     status.textContent = 'Searching…';
-    clearProximityResults(map);
+    clearResults(map);
     try {
         let url = "/api/stadiums/";
         if(isRadiusSearch) {
@@ -281,7 +286,7 @@ async function runProximitySearch(stadium) {
 
         status.textContent = '';
         if (isRadiusSearch) {
-            showProximityResults(stadiums, heading);
+            showResults(stadiums, heading);
             console.log("Setting radius results");
             map.setView([lat, lng], Math.max(map.getZoom(), 6), { animate: false });
             radiusCircle = L.circle([lat, lng], {
@@ -298,7 +303,7 @@ async function runProximitySearch(stadium) {
             addMarkersToMap(stadiums);
             markers[stadium.id].openPopup();
         } else {
-            showProximityResults(stadiums.slice(1,11), heading);
+            showResults(stadiums.slice(1,11), heading);
             addMarkersToMap(stadiums);
             map.setView([lat, lng], Math.max(map.getZoom(), 8), { animate: false });
             const point_marker = L.circleMarker([stadiums[0].properties.latitude, stadiums[0].properties.longitude], {fillColor: '#5eff00', color: '#319705',}).addTo(proximityLayer);
@@ -337,17 +342,22 @@ async function runAreaSearch(){
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
-        
 
-        console.log(data);
-        /*
         const stadiums = data.stadiums.features;
-        const heading = isRadiusSearch
-            ? `${data.total_found} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
-            : `10 nearest stadiums to ${stadium.properties.name}`;
-
+        const heading = `Stadiums found`;
         status.textContent = '';
-        */
+        showResults(stadiums,heading);
+        addMarkersToMap(stadiums)
+        areaPolygon = L.polygon(areaPoints, {
+            color: '#228719',
+            fillOpacity: 0.08,
+            interactive: false
+        }).addTo(areaLayer);
+        map.fitBounds(areaPolygon.getBounds(), {
+                padding: [30, 30],
+                animate: false
+        });
+        
     } catch (error) {
         status.textContent = error.message;
     }
@@ -356,7 +366,12 @@ async function runAreaSearch(){
 
 function mapAreaSearchPoints(event){
     areaPoints.push([event.latlng.lat, event.latlng.lng]);
-    //const marker = L.circleMarker([event.latlng.lat, event.latlng.lng])
+    const marker = L.circleMarker([event.latlng.lat, event.latlng.lng], {
+        radius: 4,
+        fillColor: '#ff2600',
+        color: '#972705',
+        interactive: false,
+    }).addTo(areaLayer);
     if(areaPoints.length === 4){
         map.off('click',mapAreaSearchPoints);
         runAreaSearch();
@@ -364,18 +379,24 @@ function mapAreaSearchPoints(event){
 }
 
 
-
-function showProximityResults(stadiums, heading) {
+function showResults(stadiums, heading) {
     console.log("Displaying results");
-    const results = document.getElementById('show-proximity');
+    let text;
+    const results = document.getElementById('show-results');
     results.replaceChildren();
     const title = document.createElement('strong');
     title.textContent = heading;
     results.append(title);
+    if(searchMode === 'area'){
+        text = (stadium) => `${stadium.properties.name}`;
+    }
+    else {
+        text = (stadium) => `${stadium.properties.name} — ${stadium.distance_km} km`;
+    }
     const list = document.createElement('ol');
     stadiums.forEach((stadium) => {
         const item = document.createElement('li');
-        item.textContent = `${stadium.properties.name} — ${stadium.distance_km} km`;
+        item.textContent = text(stadium);
         item.onclick = function() 
             {
                 map.setView([stadium.properties.latitude, stadium.properties.longitude], Math.max(map.getZoom(), 7), { animate: false });
@@ -384,15 +405,20 @@ function showProximityResults(stadiums, heading) {
         list.append(item);
     });
     results.append(list);
-    
 }
 
-function clearProximityResults() {
+function clearResults() {
     if (radiusCircle) map.removeLayer(radiusCircle);
+    areaLayer?.clearLayers();
     radiusCircle = null;
+    areaPolygon = null;
     proximityLayer?.clearLayers();
     proximityComplete = false;
-    document.getElementById('show-proximity').replaceChildren();
+    document.getElementById('show-results').replaceChildren();
+    areaPoints = [];
+    if(searchMode === 'area'){
+        map.on('click', mapAreaSearchPoints)
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
