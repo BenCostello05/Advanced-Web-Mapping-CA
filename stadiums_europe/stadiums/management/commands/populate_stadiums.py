@@ -18,7 +18,15 @@ class Command(BaseCommand):
             for feature in data["features"]:
                 properties = feature["properties"]
                 name = properties["name"]
+
+                if "Football stadium way/" in name or "Football stadium relation/" in name or "Football stadium node/" in name:
+                    continue
                 geometry = feature["geometry"]
+
+                capacity = properties.get("capacity", None)
+
+                if capacity is not None:
+                    capacity = int(float(str(capacity).replace(',','')))
 
                 longitude = geometry["coordinates"][0]
                 latitude = geometry["coordinates"][1]
@@ -29,7 +37,7 @@ class Command(BaseCommand):
                         location=Point(longitude, latitude, srid=4326),
                         defaults={
                             'website': properties.get("website", "Unknown"),
-                            'capacity': properties.get("capacity", None),
+                            'capacity': capacity,
                             'wheelchair_access': properties.get("wheelchair", "Unknown"),
                             'latitude': latitude,
                             'longitude': longitude,

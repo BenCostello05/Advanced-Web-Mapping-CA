@@ -281,12 +281,17 @@ async function runProximitySearch(stadium) {
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
         const stadiums = data.stadiums.features;
         const heading = isRadiusSearch
-            ? `${data.total_found} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
+            ? `${data.total_found - 1} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
             : `10 nearest stadiums to ${stadium.properties.name}`;
-
+        
+        const point_marker = L.circleMarker([lat, lng], {fillColor: '#5eff00', color: '#319705',}).addTo(proximityLayer);
+        point_marker.on('click', () => {
+            map.setView([lat, lng], Math.max(map.getZoom(), 7), { animate: false });
+            markers[stadium.id].openPopup();
+        });
         status.textContent = '';
         if (isRadiusSearch) {
-            showResults(stadiums, heading);
+            showResults(stadiums.slice(1,), heading);
             console.log("Setting radius results");
             map.setView([lat, lng], Math.max(map.getZoom(), 6), { animate: false });
             radiusCircle = L.circle([lat, lng], {
@@ -306,11 +311,6 @@ async function runProximitySearch(stadium) {
             showResults(stadiums.slice(1,11), heading);
             addMarkersToMap(stadiums);
             map.setView([lat, lng], Math.max(map.getZoom(), 8), { animate: false });
-            const point_marker = L.circleMarker([stadiums[0].properties.latitude, stadiums[0].properties.longitude], {fillColor: '#5eff00', color: '#319705',}).addTo(proximityLayer);
-            point_marker.on('click', () => {
-                map.setView([stadiums[0].properties.latitude, stadiums[0].properties.longitude], Math.max(map.getZoom(), 7), { animate: false });
-                markers[stadiums[0].id].openPopup();
-            });
             stadiums.slice(1,11).forEach((stadium) => 
                 {
                     const marker2 = L.marker([stadium.properties.latitude, stadium.properties.longitude]).addTo(proximityLayer);
@@ -339,12 +339,18 @@ async function runAreaSearch(){
     try {
 
         let url = `/api/stadiums/within_bounds/?points=${encodeURIComponent(JSON.stringify(areaPoints))}`;
+        let heading;
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
 
         const stadiums = data.stadiums.features;
-        const heading = `Stadiums found`;
+        if(stadiums.length === 0) {
+            heading = `No Stadiums Found`;
+        }
+        else {
+            heading = `Stadiums found`;
+        }    
         status.textContent = '';
         showResults(stadiums,heading);
         addMarkersToMap(stadiums)
