@@ -23,6 +23,18 @@ let distanceComplete = false;
 
 console.log('Map Set up');
 
+const togglePanel = document.getElementById('toggleMenu');
+const searchPanel = document.getElementById('search-panel');
+
+togglePanel.addEventListener("click", () => {
+    if(searchPanel.style.display === "none") {
+        searchPanel.style.display = "block";
+    }
+    else {
+        searchPanel.style.display = "none";
+    }
+})
+
 
 
 async function initMap() {
