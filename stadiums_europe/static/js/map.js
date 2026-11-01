@@ -22,7 +22,7 @@ console.log('Map Set up');
 
 
 async function initMap() {
-    //showLoading(true);
+    showLoading(true);
     try{
         const url = 'api/stadiums';
         const response = await fetch(url);
@@ -38,7 +38,7 @@ async function initMap() {
     } catch (error) {
         console.error('Error initializing map: ', error);
     } finally{
-        //showLoading(false);
+        showLoading(false);
     }
 }
 
@@ -425,6 +425,10 @@ function clearResults() {
     if(searchMode === 'area'){
         map.on('click', mapAreaSearchPoints)
     }
+}
+
+function showLoading(show) {
+    document.getElementById('loading').style.display = show ? 'block' : 'none';
 }
 
 document.addEventListener('DOMContentLoaded', function() {

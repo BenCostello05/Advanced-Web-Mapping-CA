@@ -7,6 +7,6 @@ class StadiumSeralizer(GeoFeatureModelSerializer):
         model = Stadium
         geo_field = "location"
         fields = [
-            'id','name','website','capacity','wheelchair_access','location',
+            'id','name','website','operator','capacity', 'wheelchair_access','location',
             'latitude','longitude'
         ]

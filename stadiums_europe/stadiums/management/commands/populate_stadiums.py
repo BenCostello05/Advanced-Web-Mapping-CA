@@ -38,6 +38,7 @@ class Command(BaseCommand):
                         defaults={
                             'website': properties.get("website", "Unknown"),
                             'capacity': capacity,
+                            'operator': properties.get("operator", "Unknown"),
                             'wheelchair_access': properties.get("wheelchair", "Unknown"),
                             'latitude': latitude,
                             'longitude': longitude,
