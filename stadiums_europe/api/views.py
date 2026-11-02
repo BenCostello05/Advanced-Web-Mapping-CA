@@ -9,7 +9,9 @@ import json
 
 
 from stadiums.models import Stadium
-from .serializers import StadiumSeralizer
+from countries.models import Country
+from .serializers import StadiumSeralizer, CountrySeralizer
+from .filters import StadiumFilter
 
 class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Stadium.objects.all()
@@ -19,6 +21,13 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         queryset = Stadium.objects.all()
 
+        country = self.request.query_params.get('country')
+
+        if country:
+            country_filter = Country.objects.get(name=country)
+            queryset = queryset.filter(
+                location__within=country_filter.geometry
+            )
         return queryset
 
     @action(detail=False, methods=['get'])
@@ -90,7 +99,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
         
         except (ValueError, TypeError):
             return Response(
-                {'error': 'Invalid coordinates or distance'},
+                {'error': 'Invalid coordinates'},
                 status=status.HTTP_400_BAD_REQUEST
             )
     
@@ -157,9 +166,40 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
         
         except (ValueError, TypeError):
             return Response(
-                {'error': 'Invalid coordinates or distance'},
+                {'error': 'Invalid coordinates'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+
+class CountryViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Country.objects.all()
+    serializer_class = CountrySeralizer
+    pagination_class = None
+
+    def get_queryset(self):
+        queryset = Stadium.objects.all()
+
+        return queryset
+
+    @action(detail=False, methods=['get'])
+    def countries_with_stadiums(self, request):
+
+        results = []
+
+        for country in self.queryset:
+            has_stadiums = Stadium.objects.filter(
+                location__within=country.geometry
+            ).exists()
+
+            if has_stadiums:
+                results.append(country.name)
+
+        return Response(results)
+        
+
+
+
+
 
 
         

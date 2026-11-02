@@ -244,10 +244,29 @@ function setupModeSearch() {
         }
     });
 
+    document.getElementById('country-search').addEventListener('click', () => {
+        if(searchMode != 'distance') {
+            mode_display.innerHTML = `
+                Mode: Country Filter
+            `;
+            document.getElementById("radius-display").innerHTML = '';
+            info_display.innerHTML = '';
+            
+            const countryMenu = document.getElementById("country-selector");
+            if(countryMenu.style.display === "none") {
+                    countryMenu.style.display = "block";
+            }
+
+            setSearchMode('country');
+        }
+    });
+
+
 }
 
 function setSearchMode(mode) {
     searchMode = mode;
+    console.log("Mode set", searchMode);
     map.off('click', mapAreaSearchPoints);
     if(!searchMode){
         setupSearchListener();
@@ -256,7 +275,13 @@ function setSearchMode(mode) {
     if(searchMode === 'area'){
         map.on('click', mapAreaSearchPoints);
     }
+
     map.getContainer().style.cursor = searchMode ? 'crosshair' : '';
+
+    if(searchMode === 'country') {
+        runSetCountryMenu();
+        map.getContainer().style.cursor = '';
+    }
     setInfoText();
     clearResults();
     resetMap();
@@ -288,7 +313,11 @@ function setInfoText(){
                 Click 2 markers to get the distance between them in KM
             `;
             return;
-        
+        case 'country':
+            search_info.innerHTML = `
+                Select a country to filter by country
+            `;
+            return;
         default:
             search_info.innerHTML = `
                 Click a Stadium Marker to view it's details
@@ -467,7 +496,6 @@ async function runDistanceCheck() {
     try {
 
         let url = `/api/stadiums/distance/?points=${encodeURIComponent(JSON.stringify(distancePoints))}`;
-        let heading;
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
@@ -492,6 +520,56 @@ async function runDistanceCheck() {
     } catch (error) {
         status.textContent = error.message;
     }
+}
+
+async function runSetCountryMenu() {
+    if(searchMode !== 'country') return;
+    console.log("Running country filter:");
+
+    const countryMenu = document.getElementById('country-filter');
+    const status = document.getElementById('search-info');
+
+    countryMenu.addEventListener('change', function() {
+        filterStadiums(this.value);
+    })
+    let option;
+    try {
+
+        let url = `/api/countries/countries_with_stadiums`;
+        const response = await fetch(url);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
+        data.forEach( country => {
+            option = document.createElement('option');
+            option.textContent = country;
+            option.value = country;
+            countryMenu.append(option);
+        })
+        
+    } catch (error) {
+        status.textContent = error.message;
+    }
+
+}
+
+async function filterStadiums(country) {
+    if(searchMode !== 'country') return;
+    console.log("Filtering Stadiums");
+
+    const status = document.getElementById('search-info');
+
+    try {
+        let url = `/api/stadiums/?country=${country}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
+        console.log(data)
+        addMarkersToMap(data.features);
+        
+    } catch (error) {
+        status.textContent = error.message;
+    }
+
 }
 
 function mapAreaSearchPoints(event){

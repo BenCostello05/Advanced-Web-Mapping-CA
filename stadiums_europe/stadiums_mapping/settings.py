@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'rest_framework_gis',
     'drf_spectacular',
     'countries',
+    'django_filters',
 ]
 
 MIDDLEWARE = [
