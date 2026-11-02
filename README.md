@@ -27,8 +27,18 @@ This application is a web mapping application for finding stadiums in Europe. It
 **Distance:** This mode will find the distance between two stadiums. In this mode the user can select two stadium markers and it will then calculate the distance between them. When the user selects a stadium marker a red circle will appear around that marker signifying it has been selected. Once 2 stadium markers are selected it will then calculate the distance. The map will zoom to the two points and a red line will appear between them as well. The info box will then display the distance in kilometres between the two points. All markers stay displayed in this mode and all can be clicked to get the pop up information.
 
 ## Setup Instructions:
-For a l
+**Prerequisites:**
+Docker Desktop configured with Docker Compose v2
+Git
+Modern web browser
 
+**Local Deployment Setup**
+1. Clone or download the stadiums_europe folder.
+2. Make a copy of the .env.example and name it as .env and fill in the required fields in .env.
+3. Build the images and start the containers -> Open command prompt/terminal, cd into the stadiums_europe folder and run the command docker compose up --build -d.
+4. Run the database migrations -> Run the command docker compose run --rm web python manage.py migrate.
+5. Populate the database with the data -> Run the command docker compose run --rm web python manage.py populate_stadiums.
+6. Once all of this is successfully completed you can then access the dashboard at the url http://localhost:8000/, api documentation at http://localhost:8000/api/docs/ and any of the api commands at their specific urls as below.
 
 ## Technology Stack:
 
