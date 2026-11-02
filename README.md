@@ -41,7 +41,22 @@ Modern web browser
 6. Once all of this is successfully completed you can then access the dashboard at the url http://localhost:8000/, api documentation at http://localhost:8000/api/docs/ and any of the api commands at their specific urls as below.
 
 ## Technology Stack:
-
+**Python** - Main programming language <br>
+**Django** - Backend Web Framework <br>
+**Django rest framework** - Handles the api endpoints <br>
+**Django rest framework gis** - Provides GeoJson serializer <br>
+**Postgresql** - Handles the relational database <br>
+**Postgis** - Handles storing spatial data and performing spatial queries <br>
+**drf-spectacular** - Creates documentation for the api that can be viewed in a interface <br>
+**HTML** - Handles the overall layout of the web page <br>
+**CSS** - Handles the design and style of the application <br>
+**Booststrap** - Provides modern and responsive web components <br>
+**Javascript** - Handles frontend interactions and makes the api requests <br>
+**GeoJson** - A geographical format used to represent data <br>
+**Docker (Docker compose, Docker desktop)** - Containerises and manages the application <br>
+**Git/Github** - Keeping track of and storing changes to the application <br>
+**Pgadmin** - Provides a user interface for accessing the database <br>
+**Leaflet** - Provides the map and all the interactive map features like markers <br>
 
 ## Screenshots of Application: <br>
 **Default State:**
@@ -111,4 +126,10 @@ Modern web browser
 **/api/stadiums/within_bounds/** -> Provides all stadiums within a certain area of four points. Parameters: An array containing 4 locations. Location being in latitude and then longitude order. Returns: Total found and the Stadium Objects found in GeoJson
 <br>**GET /api/stadiums/within_bounds/?points=-------**
 <img width="1175" height="712" alt="Within Bounds" src="https://github.com/user-attachments/assets/64a906c8-9ce0-42c8-954c-b5f3a4815d07" />
+
+
+## Database Scheme Documentation
+<img width="567" height="279" alt="image" src="https://github.com/user-attachments/assets/fa139117-c4e5-479e-a3f8-82da273775b2" />
+
+
 
