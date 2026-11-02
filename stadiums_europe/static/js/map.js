@@ -166,6 +166,14 @@ function resetMap(){
         document.getElementById('searchResults').innerHTML = '';
     }
     map.setView([54.5, 15.2], 4);
+    if(searchMode === 'country'){
+        document.getElementById('country-filter').selectedIndex = 0;
+    }
+
+    const countryMenu = document.getElementById("country-selector");
+    if(searchMode !== 'country' && countryMenu.style.display === "block") {
+        countryMenu.style.display = "none";
+    }
     setInfoText();
     addMarkersToMap(stadiumsData);
     map.closePopup();
@@ -328,7 +336,7 @@ function setInfoText(){
 }
 
 async function runProximitySearch(stadium) {
-    if (searchMode === null || searchMode === 'area' || searchMode === 'distance') return;
+    if (searchMode === null || searchMode === 'area' || searchMode === 'distance' || searchMode === 'country') return;
     console.log("Running proximity mode:", searchMode);
     let radiusKm = 0;
     const lat = stadium.properties.latitude;
@@ -534,7 +542,6 @@ async function runSetCountryMenu() {
     })
     let option;
     try {
-
         let url = `/api/countries/countries_with_stadiums`;
         const response = await fetch(url);
         const data = await response.json();
@@ -558,8 +565,15 @@ async function filterStadiums(country) {
 
     const status = document.getElementById('search-info');
 
+    showLoading(true);
     try {
-        let url = `/api/stadiums/?country=${country}`;
+        let url;
+        if(country === 'All')
+        {
+            url = `/api/stadiums/`
+        } else {
+            url = `/api/stadiums/?country=${country}`;
+        }
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
@@ -569,6 +583,7 @@ async function filterStadiums(country) {
     } catch (error) {
         status.textContent = error.message;
     }
+    showLoading(false);
 
 }
 
