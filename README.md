@@ -27,6 +27,7 @@ This application is a web mapping application for finding stadiums in Europe. It
 **Distance:** This mode will find the distance between two stadiums. In this mode the user can select two stadium markers and it will then calculate the distance between them. When the user selects a stadium marker a red circle will appear around that marker signifying it has been selected. Once 2 stadium markers are selected it will then calculate the distance. The map will zoom to the two points and a red line will appear between them as well. The info box will then display the distance in kilometres between the two points. All markers stay displayed in this mode and all can be clicked to get the pop up information.
 
 ## Setup Instructions:
+For a l
 
 
 ## Technology Stack:
@@ -74,15 +75,30 @@ This application is a web mapping application for finding stadiums in Europe. It
 - Area search is limited to 4 points. No more or less then 4 points can be used. Once 4 points are selected the search mode will run. In this mode stadium markers can't be selected to be used as points.
 
 ## API Documentation:
+<img width="1438" height="502" alt="API Documentation" src="https://github.com/user-attachments/assets/d66a6577-2231-4b0d-9493-6bdbfe26a66e" />
 
-/api/stadiums/ -> Provides all the stadium objects in the database. Parameters: None. Returns: Stadium objects as GeoJson
+**/api/stadiums/** -> Provides all the stadium objects in the database. Parameters: None. Returns: Stadium objects as GeoJson
+<br>**GET /api/stadiums/**
+<img width="1175" height="681" alt="Stadiums" src="https://github.com/user-attachments/assets/7d95039a-5af2-45c4-b0b2-6f48d2cda0d5" />
 
-/api/stadiums/{id}/ -> Provides the stadium object with the chosen id. Parameters: id of a stadium. Returns: stadium object as GeoJson
+**/api/stadiums/{id}/** -> Provides the stadium object with the chosen id. Parameters: id of a stadium. Returns: stadium object as GeoJson
+<br>**GET /api/stadiums/-----**
+<img width="1175" height="572" alt="Stadium:id" src="https://github.com/user-attachments/assets/b5282f76-dd8d-4813-8707-3626cfc83007" />
 
-/api/stadiums/distance/ -> Provides the distance in km between two stadium objects. Parameters: An array containing two stadium locations with the location in latitude and then longitude order. Returns: the distance in km between the two points.
+**/api/stadiums/distance/** -> Provides the distance in km between two stadium objects. Parameters: An array containing two stadium locations with the location in latitude and then longitude order. Returns: the distance in km between the two points.
+<br>**GET /api/stadiums/distance/?points=-----**
+<img width="1175" height="302" alt="Distance" src="https://github.com/user-attachments/assets/7a4a8ebb-7618-477e-ad07-e1a1b27cd34d" />
 
-/api/stadiums/nearest/ -> Provides the 10 nearest stadiums to a stadium object. Parameters: latitude and longitude of a stadium object (lat & lng) . Returns: total found and the Stadium objects found in GeoJson
 
-/api/stadiums/radius/ -> Provides all the stadiums within a certain radius of a stadium object. Parameters: latitude, longitude and the radius in km (lat & long & distance_km). Returns: The distance each stadium is from the selected stadium, the total found and the stadium objects found as a GeoJson
+**/api/stadiums/nearest/** -> Provides the 10 nearest stadiums to a stadium object. Parameters: latitude and longitude of a stadium object (lat & lng) . Returns: total found and the Stadium objects found in GeoJson. It returns the stadium selected first and then the stadiums found after in order of closest to the selected stadium first.
+<br>**GET /api/stadiums/nearest/?lat=-----&lng=-----**
+<img width="1175" height="681" alt="Nearest" src="https://github.com/user-attachments/assets/2f7fc4a5-a207-4584-a406-c87eecc0d125" />
 
-/api/stadiums/within_bounds/ -> Provides all stadiums within a certain area of four points. Parameters: An array containing 4 locations. Location being in latitude and then longitude order. Returns: Total found and the Stadium Objects found in GeoJson
+**/api/stadiums/radius/** -> Provides all the stadiums within a certain radius of a stadium object. Parameters: latitude, longitude and the radius in km (lat & long & distance_km). Returns: The distance each stadium is from the selected stadium, the total found and the stadium objects found as a GeoJson. It returns the stadium selected first and then the stadiums found after in order of closest to the selected stadium first.
+<br>**GET /api/stadiums/radius/?lat=------&lng=-------&distance-----**
+<img width="1175" height="681" alt="Radius" src="https://github.com/user-attachments/assets/27ad320e-61a0-4ec7-960c-554a34002ab7" />
+
+**/api/stadiums/within_bounds/** -> Provides all stadiums within a certain area of four points. Parameters: An array containing 4 locations. Location being in latitude and then longitude order. Returns: Total found and the Stadium Objects found in GeoJson
+<br>**GET /api/stadiums/within_bounds/?points=-------**
+<img width="1175" height="712" alt="Within Bounds" src="https://github.com/user-attachments/assets/64a906c8-9ce0-42c8-954c-b5f3a4815d07" />
+
