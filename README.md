@@ -74,3 +74,15 @@ This application is a web mapping application for finding stadiums in Europe. It
 - Area search is limited to 4 points. No more or less then 4 points can be used. Once 4 points are selected the search mode will run. In this mode stadium markers can't be selected to be used as points.
 
 ## API Documentation:
+
+/api/stadiums/ -> Provides all the stadium objects in the database. Parameters: None. Returns: Stadium objects as GeoJson
+
+/api/stadiums/{id}/ -> Provides the stadium object with the chosen id. Parameters: id of a stadium. Returns: stadium object as GeoJson
+
+/api/stadiums/distance/ -> Provides the distance in km between two stadium objects. Parameters: An array containing two stadium locations with the location in latitude and then longitude order. Returns: the distance in km between the two points.
+
+/api/stadiums/nearest/ -> Provides the 10 nearest stadiums to a stadium object. Parameters: latitude and longitude of a stadium object (lat & lng) . Returns: total found and the Stadium objects found in GeoJson
+
+/api/stadiums/radius/ -> Provides all the stadiums within a certain radius of a stadium object. Parameters: latitude, longitude and the radius in km (lat & long & distance_km). Returns: The distance each stadium is from the selected stadium, the total found and the stadium objects found as a GeoJson
+
+/api/stadiums/within_bounds/ -> Provides all stadiums within a certain area of four points. Parameters: An array containing 4 locations. Location being in latitude and then longitude order. Returns: Total found and the Stadium Objects found in GeoJson
