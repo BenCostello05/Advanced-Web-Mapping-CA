@@ -17,5 +17,5 @@ class Stadium(models.Model):
         return f"{self.name}"
 
     class Meta:
-        db_table = 'stadiums'
+        db_table = 'stadiums_stadium'
 
