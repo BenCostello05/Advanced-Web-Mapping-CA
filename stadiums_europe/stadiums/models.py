@@ -1,7 +1,16 @@
 from django.contrib.gis.db import models
 
-# Create your models here.
 
+'''
+Stadium Model - id will also be automatically created as a primary key.
+name - Char - The name of the stadium
+website - Char - The website of the stadium
+capacity - Integer - The capacity of the stadium
+wheelchair_access - Char - If the stadium has wheelchair access
+location - PointField - The location of the stadium
+latitude - Float - The latitude coordinate for the stadium
+Longitude - Float - The longitude coordinate for the stadium
+'''
 class Stadium(models.Model):
 
     name = models.CharField(max_length=200)

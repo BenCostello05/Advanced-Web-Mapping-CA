@@ -1,6 +1,6 @@
 from django.shortcuts import render
 
-# Create your views here.
 
+#Tells application to render the home.html page
 def home(request):
     return render(request, 'dashboard/home.html')

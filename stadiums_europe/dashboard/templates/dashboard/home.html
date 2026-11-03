@@ -2,7 +2,9 @@
 
 {% block content %}
 
+
 <div class="map-container">
+    <!-- Mode selector -->
     <div class="d-flex justify-content-center">
         <div class="card mode-card">
             <div class="card-body"> 
@@ -29,7 +31,7 @@
             </div>
         </div>
     </div>  
-    
+    <!-- Info Box -->
     <div class="d-flex justify-content-end">
         <div id="search-panel">
             <h3 style="padding: 5px; text-align: center;">Stadium Finder</h3>
@@ -47,6 +49,7 @@
     </div>
     <div id="map"></div>
 
+    <!-- Stadium Counter -->
     <div class="info-box">
         <p>Stadiums Shown: <strong id="stadiumCount">0</strong></p>
     </div>

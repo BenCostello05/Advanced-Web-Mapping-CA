@@ -1,5 +1,5 @@
 
-
+//Creating map
 const map = L.map('map').setView([54.5, 15.2], 4);
 
 
@@ -26,6 +26,7 @@ console.log('Map Set up');
 const togglePanel = document.getElementById('toggleMenu');
 const searchPanel = document.getElementById('search-panel');
 
+//Displays the info box menu when the button is clicked in mobile mode - toggles the display style between block and none
 togglePanel.addEventListener("click", () => {
     if(searchPanel.style.display === "none") {
         searchPanel.style.display = "block";
@@ -36,7 +37,7 @@ togglePanel.addEventListener("click", () => {
 })
 
 
-
+//Initializes the map with all the stadium data and adds the markers to it
 async function initMap() {
     showLoading(true);
     try{
@@ -58,12 +59,17 @@ async function initMap() {
     }
 }
 
+//Adds stadium object markers to the map
+//Parameters - the stadium objects you want to display
 function addMarkersToMap(stadiums) {
-    Object.values(markers).forEach(marker => map.removeLayer(marker));
+    Object.values(markers).forEach(marker => map.removeLayer(marker)); //Removes all markers
 
     markers = {};
     cityCount = stadiums.length;
     document.getElementById('stadiumCount').textContent = cityCount;
+
+    //Loops through all stadium objects in the data
+    //ADds a marker to each, creates it;s pop-up information adn binds it to it
     stadiums.forEach(stadium => {
         const coords = stadium.geometry.coordinates;
 
@@ -83,7 +89,10 @@ function addMarkersToMap(stadiums) {
         markers[stadium.id] = marker;
 
         marker.on('click', (event) => {
+            //Used for nearest and radius search - only runs when map has not completed one of these searches
             if(!proximityComplete) runProximitySearch(stadium)
+            
+            //Checks to see if the distance calculation has not already been completed and the mode is distance
             if(!distanceComplete && searchMode === 'distance') {
                 marker.closePopup();
                 mapDistancePoints(event);
@@ -94,9 +103,12 @@ function addMarkersToMap(stadiums) {
 
 }
 
+//Creates the pop-up information for each marker
+//Excludes all information about a stadium that is not known
 function createPopUpContent(stadium) {
     let popup_content = "";
     Object.entries(stadium).forEach(([key,value]) => {
+        //Make sure the value is known
         if(value != null && value != "Unknown" && key != "name")
         {
             popup_content += `<p><strong>${key}:</strong> ${value}</p>`;
@@ -110,27 +122,33 @@ function createPopUpContent(stadium) {
     `
 }
 
+//Sets up the search box - makes it ready for input and to show results.
 function setupSearchListener() {
     document.getElementById('searchInput').addEventListener('input', function(e) {
         console.log("HERE");
         const query = e.target.value.toLowerCase();
         const resultsDiv = document.getElementById('searchResults');
+
+        //Make sure something is inputted - if not reset map
         if (query.length === 0) {
             resultsDiv.innerHTML = '';
             addMarkersToMap(stadiumsData);
             return;
         }
-
+        
+        //Finds stadiums that includes the search input
         const filtered = stadiumsData.filter(stadium => 
             stadium.properties.name.toLowerCase().includes(query)
         );
-
+        
+        //If no stadiums are found
         if (filtered.length === 0) {
             resultsDiv.innerHTML = '<p style="color: #999;">No Stadiums found</p>';
            
             Object.values(markers).forEach(marker => map.removeLayer(marker));
             markers = {};
         } else {
+            //If stadiums are found only the stadiums found are displayed
             addMarkersToMap(filtered);
 
             resultsDiv.innerHTML = filtered.map(stadium => `
@@ -143,6 +161,7 @@ function setupSearchListener() {
     });
 }
 
+//When a stadium is clicked set the map view to that stadium - zooms in on stadium location
 function goToStadium(stadiumId) {
     const stadium = stadiumsData.find(c => c.id === stadiumId);
     if (stadium) {
@@ -153,10 +172,12 @@ function goToStadium(stadiumId) {
     }
 }
 
+//Sets up the reset button
 function setupResetListener() {
     document.getElementById('resetBtn').addEventListener('click', resetMap);
 }
 
+//Resets the map back to default state for the mode selected
 function resetMap(){
     if(searchMode){
         clearResults();
@@ -172,19 +193,22 @@ function resetMap(){
 
     const countryMenu = document.getElementById("country-selector");
     if(searchMode !== 'country' && countryMenu.style.display === "block") {
-        countryMenu.style.display = "none";
+        countryMenu.style.display = "none"; //Remove the country filter selector
     }
     setInfoText();
     addMarkersToMap(stadiumsData);
     map.closePopup();
 }
 
+//Sets up the web page for each search mode
 function setupModeSearch() {
     proximityLayer = L.layerGroup().addTo(map);
     areaLayer = L.layerGroup().addTo(map);
     distanceLayer = L.layerGroup().addTo(map);
     const mode_display = document.getElementById('mode-display');
     const info_display = document.getElementById('show-search');
+
+    //Radius Search
     document.getElementById('radius-search').addEventListener('click', () => {
         if(searchMode != 'radius') {
             mode_display.innerHTML = `
@@ -201,6 +225,8 @@ function setupModeSearch() {
             setSearchMode('radius');
         }
     });
+
+    //Nearest Search
     document.getElementById('nearest-search').addEventListener('click', () => {
         if(searchMode != 'nearest') {
             mode_display.innerHTML = `
@@ -213,6 +239,7 @@ function setupModeSearch() {
         }
     });
 
+    //Explore Mode
     document.getElementById('explore-search').addEventListener('click', () => {
         if(searchMode){
             mode_display.innerHTML = `
@@ -228,6 +255,7 @@ function setupModeSearch() {
         }
     });
 
+    //Area Search
     document.getElementById('area-search').addEventListener('click', () => {
         if(searchMode != 'area') {
             mode_display.innerHTML = `
@@ -240,6 +268,7 @@ function setupModeSearch() {
         }
     });
 
+    //Distance Search
     document.getElementById('distance-search').addEventListener('click', () => {
         if(searchMode != 'distance') {
             mode_display.innerHTML = `
@@ -252,6 +281,7 @@ function setupModeSearch() {
         }
     });
 
+    //Filter by Country Search
     document.getElementById('country-search').addEventListener('click', () => {
         if(searchMode != 'distance') {
             mode_display.innerHTML = `
@@ -272,6 +302,7 @@ function setupModeSearch() {
 
 }
 
+//Sets up the system for each search mode
 function setSearchMode(mode) {
     searchMode = mode;
     console.log("Mode set", searchMode);
@@ -281,6 +312,7 @@ function setSearchMode(mode) {
     }
 
     if(searchMode === 'area'){
+        //Allows the map to be clickable to get 4 points for area
         map.on('click', mapAreaSearchPoints);
     }
 
@@ -295,6 +327,7 @@ function setSearchMode(mode) {
     resetMap();
 }
 
+//Sets the text in the info box depending on the search mode that is selected
 function setInfoText(){
     const search_info = document.getElementById('search-info');
     switch (searchMode) {
@@ -335,6 +368,11 @@ function setInfoText(){
     }
 }
 
+//Runs the nearest and radius search
+//Nearest - Finds the 10 nearest stadiums to the selected stadium
+//Radius - Finds all stadiums within a certain radius of the selected stadium
+//API Endpoint used - api/stadiums/radius/ or api/stadiums/nearest/
+//Parameters: Latitude and Longitude of selected stadium object
 async function runProximitySearch(stadium) {
     if (searchMode === null || searchMode === 'area' || searchMode === 'distance' || searchMode === 'country') return;
     console.log("Running proximity mode:", searchMode);
@@ -353,6 +391,7 @@ async function runProximitySearch(stadium) {
         return;
     }
     
+    //Make sure radius is a valid number adn is between 0 and 20000
     if (isRadiusSearch && (!Number.isFinite(radiusKm) || radiusKm <= 0 || radiusKm > 20000)) {
         status.textContent = 'Enter a radius greater than 0 and no more than 20000 km.';
         return;
@@ -361,6 +400,8 @@ async function runProximitySearch(stadium) {
 
     status.textContent = 'Searching…';
     try {
+
+        //Creates url depending on search mode
         let url = "/api/stadiums/";
         if(isRadiusSearch) {
             url += `radius/?lat=${lat}&lng=${lng}&distance=${radiusKm}`;
@@ -368,6 +409,8 @@ async function runProximitySearch(stadium) {
         else {
             url += `nearest/?lat=${lat}&lng=${lng}`;
         }
+
+        //Makes a api call
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
@@ -376,6 +419,7 @@ async function runProximitySearch(stadium) {
             ? `${data.total_found - 1} stadiums within ${data.radius_km} km of ${stadium.properties.name}`
             : `10 nearest stadiums to ${stadium.properties.name}`;
         
+        //Sets a marker at the selected stadium point
         const point_marker = L.circleMarker([lat, lng], {fillColor: '#5eff00', color: '#319705',}).addTo(proximityLayer);
         point_marker.on('click', () => {
             map.setView([lat, lng], Math.max(map.getZoom(), 7), { animate: false });
@@ -383,8 +427,12 @@ async function runProximitySearch(stadium) {
         });
         status.textContent = '';
         if (isRadiusSearch) {
+            //If doing radius search
+            //Slice data to after the first object to not include selected stadium object
             showResults(stadiums.slice(1,), heading);
             console.log("Setting radius results");
+
+            //Maps zooms in on point selected, creates a circle marker to display radius and keeps it in view
             map.setView([lat, lng], Math.max(map.getZoom(), 6), { animate: false });
             radiusCircle = L.circle([lat, lng], {
                 radius: radiusKm * 1000,
@@ -400,8 +448,11 @@ async function runProximitySearch(stadium) {
             addMarkersToMap(stadiums);
             markers[stadium.id].openPopup();
         } else {
+            //If doing nearest search 
+            //Slice data to after the first object to not include selected stadium object
             showResults(stadiums.slice(1,11), heading);
             addMarkersToMap(stadiums);
+            //Zooms map into the selected stadium object nad displays markers above the nearest stadiums
             map.setView([lat, lng], Math.max(map.getZoom(), 8), { animate: false });
             stadiums.slice(1,11).forEach((stadium) => 
                 {
@@ -413,12 +464,14 @@ async function runProximitySearch(stadium) {
                 }
             );
         }
-        proximityComplete = true;
+        proximityComplete = true; //To keep track if it has been completed or not so it does not run again
     } catch (error) {
         status.textContent = error.message;
     }
 }
 
+//Runs the area search - Finds stadiums within a certain area
+//API Endpoint used - /api/stadiums/within_bounds
 async function runAreaSearch(){
     if(searchMode !== 'area') return;
     console.log("Running area search:");
@@ -426,6 +479,7 @@ async function runAreaSearch(){
     let invalidPoint = false;
     const status = document.getElementById('search-info');
 
+    //Makes sure all the points selected are valid
     areaPoints.forEach((point, index) => {
         if(!Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
             status.textContent = `Point ${index + 1} has invalid coordinates in the API response.`;
@@ -437,6 +491,7 @@ async function runAreaSearch(){
         return
     }
 
+    //Makes sure there is 4 points selected
     if(areaPoints.length !== 4) {
         status.textContent = `${areaPoints.length} points selected - 4 points required`;
         return;
@@ -460,6 +515,8 @@ async function runAreaSearch(){
         }    
         status.textContent = '';
         showResults(stadiums,heading);
+        //Adds a polygon in green connecting all 4 points to display the area searched
+        //Zooms into it and makes sure it fits screen
         addMarkersToMap(stadiums)
         areaPolygon = L.polygon(areaPoints, {
             color: '#228719',
@@ -477,6 +534,8 @@ async function runAreaSearch(){
 
 }
 
+//Runs the distance search - Finds the distance between two stadium objects
+//Api Endpoint called - /api/stadiums/distance
 async function runDistanceCheck() {
     if(searchMode !== 'distance') return;
     console.log("Finding distance");
@@ -484,6 +543,7 @@ async function runDistanceCheck() {
     let invalidPoint = false;
     const status = document.getElementById('search-info');
 
+    //Checks that the 2 points are valid coordinates
     distancePoints.forEach((point, index) => {
         if(!Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
             status.textContent = `Point ${index + 1} has invalid coordinates in the API response.`;
@@ -495,6 +555,7 @@ async function runDistanceCheck() {
         return
     }
 
+    //Checks if 2 points have been selected
     if(distancePoints.length !== 2) {
         status.textContent = `${distancePoints.length} points selected - 2 points required`;
         return;
@@ -512,7 +573,8 @@ async function runDistanceCheck() {
         
         status.textContent = '';
         document.getElementById('show-results').innerHTML = `Distance is ${distance_km}km`
-
+        
+        //Creates a line between the two points and zooms into it on the map
         distanceLine = L.polyline(distancePoints, {
                 color: '#ff0000',
                 interactive: false
@@ -530,6 +592,8 @@ async function runDistanceCheck() {
     }
 }
 
+//Sets the country filter menu with the countries that have stadiums in them
+//API Endpoint used - /api/countries/countries_with_stadiums
 async function runSetCountryMenu() {
     if(searchMode !== 'country') return;
     console.log("Running country filter:");
@@ -537,6 +601,7 @@ async function runSetCountryMenu() {
     const countryMenu = document.getElementById('country-filter');
     const status = document.getElementById('search-info');
 
+    //If a option is selected runs the filter
     countryMenu.addEventListener('change', function() {
         filterStadiums(this.value);
     })
@@ -546,6 +611,7 @@ async function runSetCountryMenu() {
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
+        //Adds the countries as options to the selector
         data.forEach( country => {
             option = document.createElement('option');
             option.textContent = country;
@@ -559,6 +625,8 @@ async function runSetCountryMenu() {
 
 }
 
+//Runs the filter - Gets all stadiums within a certain country
+//API Endpoint Used - /apu/stadiums/
 async function filterStadiums(country) {
     if(searchMode !== 'country') return;
     console.log("Filtering Stadiums");
@@ -568,6 +636,8 @@ async function filterStadiums(country) {
     showLoading(true);
     try {
         let url;
+        //If option is all stadiums - all stadiums show up
+        //If a country is selected the filter will run
         if(country === 'All')
         {
             url = `/api/stadiums/`
@@ -587,6 +657,7 @@ async function filterStadiums(country) {
 
 }
 
+//Displays a marker at each selected point by the user for the area search and stores them.
 function mapAreaSearchPoints(event){
     if(searchMode !== 'area') return;
     areaPoints.push([event.latlng.lat, event.latlng.lng]);
@@ -596,12 +667,15 @@ function mapAreaSearchPoints(event){
         color: '#972705',
         interactive: false,
     }).addTo(areaLayer);
+
+    //Once 4 points have been selected it will run the area search
     if(areaPoints.length === 4){
         map.off('click',mapAreaSearchPoints);
         runAreaSearch();
     }
 }
 
+//Displays a marker at each user selected stadium marker when in distance mode and stores them
 function mapDistancePoints(event){
     if(searchMode !== 'distance') return;
     distancePoints.push([event.latlng.lat, event.latlng.lng]);
@@ -611,12 +685,14 @@ function mapDistancePoints(event){
         color: '#972705',
         interactive: false,
     }).addTo(distanceLayer);
+
+    //Once 2 points have been selected it will run the distance check
     if(distancePoints.length === 2) {
         runDistanceCheck();
     }
 }
 
-
+//This displays the results found as part of the area,nearest and radius search in the info box
 function showResults(stadiums, heading) {
     console.log("Displaying results");
     let text;
@@ -625,6 +701,7 @@ function showResults(stadiums, heading) {
     const title = document.createElement('strong');
     title.textContent = heading;
     results.append(title);
+    //Depending on if it is area or nearest/radius the distance will also be shown
     if(searchMode === 'area'){
         text = (stadium) => `${stadium.properties.name}`;
     }
@@ -632,6 +709,7 @@ function showResults(stadiums, heading) {
         text = (stadium) => `${stadium.properties.name} — ${stadium.distance_km} km`;
     }
     const list = document.createElement('ol');
+    //Makes the list of stadiums displayed clickable - when clicked the map will zoom and center in on the stadium
     stadiums.forEach((stadium) => {
         const item = document.createElement('li');
         item.textContent = text(stadium);
@@ -645,6 +723,7 @@ function showResults(stadiums, heading) {
     results.append(list);
 }
 
+//Clears all variables and html elements back to default
 function clearResults() {
     if (radiusCircle) map.removeLayer(radiusCircle);
     areaLayer?.clearLayers();
@@ -663,10 +742,12 @@ function clearResults() {
     }
 }
 
+//Used to display a loading element when api calls are running
 function showLoading(show) {
     document.getElementById('loading').style.display = show ? 'block' : 'none';
 }
 
+//Runs the initialized map and set up functions when the map is loaded.
 document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM loaded, initializing map...');
     initMap();
