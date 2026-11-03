@@ -102,8 +102,10 @@ Modern web browser
 <img width="1438" height="810" alt="Distance 2" src="https://github.com/user-attachments/assets/43c697d5-3b74-4858-934f-c6594b47ea2c" />
 
 **Filter By Country**
+<img width="1434" height="812" alt="Filter By Country" src="https://github.com/user-attachments/assets/d00391d7-c903-45a1-a309-ee78ba5a9036" />
 
 **Result after selecting a country**
+<img width="1434" height="812" alt="Filter By Country 2" src="https://github.com/user-attachments/assets/7ec415f7-d172-40ad-938c-ac21993b27c9" />
 
 
 ## Known Issues or limitations:
@@ -111,7 +113,7 @@ Modern web browser
 - Area search is limited to 4 points. No more or less then 4 points can be used. Once 4 points are selected the search mode will run. In this mode stadium markers can't be selected to be used as points.
 
 ## API Documentation:
-<img width="1438" height="502" alt="API Documentation" src="https://github.com/user-attachments/assets/d66a6577-2231-4b0d-9493-6bdbfe26a66e" />
+<img width="1430" height="720" alt="API Documentation" src="https://github.com/user-attachments/assets/3a03c8bd-bce9-4137-bcb4-26ead9033156" />
 
 **/api/stadiums/** -> Provides all the stadium objects in the database. Parameters: None. Returns: Stadium objects as GeoJson
 <br>**GET /api/stadiums/**
@@ -142,16 +144,24 @@ Modern web browser
 
 **/api/countries/** -> Provides all the Country objects in the database. Parameters: None. Returns: Country objects as GeoJson
 <br>**GET /api/countries/**
+<img width="1203" height="669" alt="Countries" src="https://github.com/user-attachments/assets/3b74ca91-abb7-4b52-bb2b-c7d8f1a663c1" />
 
 **/api/countries/{id}/** -> Provides the Country object with the chosen id. Parameters: id of a Country. Returns: Country object as GeoJson
 <br>**GET /api/countries/-----**
+<img width="1191" height="685" alt="Countries:id" src="https://github.com/user-attachments/assets/544baebb-b96d-4bcc-88ef-33c9ad42d9de" />
 
 **/api/countries/countries_with_stadiums/** -> Provides all the countries names that have a stadium in them. Parameters: None. Returns: The names of the Countries found in an array.
 <br>**GET /api/countries/countries_with_stadiums/**
-
+<img width="1203" height="669" alt="Countries Within Stadiums" src="https://github.com/user-attachments/assets/740f10f4-43a3-4cdf-89d0-f0e4d8437aab" />
 
 ## Database Scheme Documentation
+**Stadium (stadiums_stadium) Table**<br>
 <img width="567" height="279" alt="image" src="https://github.com/user-attachments/assets/fa139117-c4e5-479e-a3f8-82da273775b2" />
+<br>
+**Country (countries_country) Table**<br>
+<img width="543" height="121" alt="image" src="https://github.com/user-attachments/assets/6f1c4ebe-631e-48f0-8eed-dec22eb976cb" />
+
+
 
 
 
