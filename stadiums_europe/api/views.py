@@ -11,7 +11,6 @@ import json
 from stadiums.models import Stadium
 from countries.models import Country
 from .serializers import StadiumSeralizer, CountrySeralizer
-from .filters import StadiumFilter
 
 class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Stadium.objects.all()
@@ -177,7 +176,7 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = None
 
     def get_queryset(self):
-        queryset = Stadium.objects.all()
+        queryset = Country.objects.all()
 
         return queryset
 

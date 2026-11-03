@@ -323,7 +323,7 @@ function setInfoText(){
             return;
         case 'country':
             search_info.innerHTML = `
-                Select a country to filter by country
+                Select a country to filter by
             `;
             return;
         default:

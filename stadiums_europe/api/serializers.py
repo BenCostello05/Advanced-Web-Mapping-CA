@@ -16,4 +16,4 @@ class CountrySeralizer(GeoFeatureModelSerializer):
     class Meta:
         model = Country
         geo_field = "geometry"
-        fields = []
+        fields = ['id','name']
