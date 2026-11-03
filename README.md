@@ -1,8 +1,8 @@
 # Application: Stadium Finder <br>
-This application is a web mapping application for finding stadiums in Europe. It has 5 different modes the user can use. These 5 modes are explore, nearest search, radius search, area search and distance. 
+This application is a web mapping application for finding stadiums in Europe. It has 5 different modes the user can use. These 6 modes are explore, nearest search, radius search, area search, distance and filter by country. 
 
 ## Features/Modes: <br>
-**Mode selector:** The mode selector is displayed in the top middle of the application. This is where the user can switch between modes and the radius input is also displayed.
+**Mode selector:** The mode selector is displayed in the top middle of the application. This is where the user can switch between modes. This is where the radius input and country filter selector is also displayed.
 
 **Info box:** The info box is displayed in the top right of the application. This is where all the information/errors/results during modes will be displayed.
 
@@ -26,6 +26,8 @@ This application is a web mapping application for finding stadiums in Europe. It
 
 **Distance:** This mode will find the distance between two stadiums. In this mode the user can select two stadium markers and it will then calculate the distance between them. When the user selects a stadium marker a red circle will appear around that marker signifying it has been selected. Once 2 stadium markers are selected it will then calculate the distance. The map will zoom to the two points and a red line will appear between them as well. The info box will then display the distance in kilometres between the two points. All markers stay displayed in this mode and all can be clicked to get the pop-up information.
 
+**Filter By Country** This mode will allow the user to filter stadiums by country. In this mode the user can select a country from the country filter selector and it will display only the stadiums in that country. All stadiums are presented with a blue circle. These markers can all be selected to see the pop-up information for that stadium.
+
 ## Setup Instructions:
 **Prerequisites:**
 Docker Desktop configured with Docker Compose v2
@@ -37,7 +39,7 @@ Modern web browser
 2. Make a copy of the .env.example and name it as .env and fill in the required fields in .env.
 3. Build the images and start the containers -> Open command prompt/terminal, cd into the stadiums_europe folder and run the command docker compose up --build -d.
 4. Run the database migrations -> Run the command docker compose run --rm web python manage.py migrate.
-5. Populate the database with the data -> Run the command docker compose run --rm web python manage.py populate_stadiums.
+5. Populate the database with the data -> Run the commands docker compose run --rm web python manage.py populate_stadiums and docker compose run --rm web python manage.py populate_countries
 6. Once all of this is successfully completed you can then access the dashboard at the url http://localhost:8000/, api documentation at http://localhost:8000/api/docs/ and any of the api commands at their specific urls as below.
 
 ## Technology Stack:
@@ -99,6 +101,11 @@ Modern web browser
 **Result after selecting 2 stadiums:**
 <img width="1438" height="810" alt="Distance 2" src="https://github.com/user-attachments/assets/43c697d5-3b74-4858-934f-c6594b47ea2c" />
 
+**Filter By Country**
+
+**Result after selecting a country**
+
+
 ## Known Issues or limitations:
 - The radius search and nearest search are limited to stadium markers. You can't click anywhere on the map to get it to work a stadium marker must be selected. 
 - Area search is limited to 4 points. No more or less then 4 points can be used. Once 4 points are selected the search mode will run. In this mode stadium markers can't be selected to be used as points.
@@ -110,6 +117,9 @@ Modern web browser
 <br>**GET /api/stadiums/**
 <img width="1175" height="681" alt="Stadiums" src="https://github.com/user-attachments/assets/7d95039a-5af2-45c4-b0b2-6f48d2cda0d5" />
 
+**/api/stadiums/?country={country name}** -> Provides all the stadiums in that country. Parameters: The country name. Returns: The stadium objects found in GeoJson.
+<br>**Get /api/stadiums/?country=----**
+
 **/api/stadiums/{id}/** -> Provides the stadium object with the chosen id. Parameters: id of a stadium. Returns: stadium object as GeoJson
 <br>**GET /api/stadiums/-----**
 <img width="1175" height="572" alt="Stadium:id" src="https://github.com/user-attachments/assets/b5282f76-dd8d-4813-8707-3626cfc83007" />
@@ -117,7 +127,6 @@ Modern web browser
 **/api/stadiums/distance/** -> Provides the distance in km between two stadium objects. Parameters: An array containing two stadium locations with the location in latitude and then longitude order. Returns: the distance in km between the two points.
 <br>**GET /api/stadiums/distance/?points=-----**
 <img width="1175" height="302" alt="Distance" src="https://github.com/user-attachments/assets/7a4a8ebb-7618-477e-ad07-e1a1b27cd34d" />
-
 
 **/api/stadiums/nearest/** -> Provides the 10 nearest stadiums to a stadium object. Parameters: latitude and longitude of a stadium object (lat & lng) . Returns: total found and the Stadium objects found in GeoJson. It returns the stadium selected first and then the stadiums found after in order of closest to the selected stadium first.
 <br>**GET /api/stadiums/nearest/?lat=-----&lng=-----**
@@ -130,6 +139,15 @@ Modern web browser
 **/api/stadiums/within_bounds/** -> Provides all stadiums within a certain area of four points. Parameters: An array containing 4 locations. Location being in latitude and then longitude order. Returns: Total found and the Stadium Objects found in GeoJson
 <br>**GET /api/stadiums/within_bounds/?points=-------**
 <img width="1175" height="712" alt="Within Bounds" src="https://github.com/user-attachments/assets/64a906c8-9ce0-42c8-954c-b5f3a4815d07" />
+
+**/api/countries/** -> Provides all the Country objects in the database. Parameters: None. Returns: Country objects as GeoJson
+<br>**GET /api/countries/**
+
+**/api/countries/{id}/** -> Provides the Country object with the chosen id. Parameters: id of a Country. Returns: Country object as GeoJson
+<br>**GET /api/countries/-----**
+
+**/api/countries/countries_with_stadiums/** -> Provides all the countries names that have a stadium in them. Parameters: None. Returns: The names of the Countries found in an array.
+<br>**GET /api/countries/countries_with_stadiums/**
 
 
 ## Database Scheme Documentation
