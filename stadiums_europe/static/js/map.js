@@ -20,6 +20,7 @@ let distancePoints = [];
 let distanceLayer;
 let distanceLine = null;
 let distanceComplete = false;
+let setCountriesMenu = false;
 
 console.log('Map Set up');
 
@@ -605,6 +606,10 @@ async function runSetCountryMenu() {
     countryMenu.addEventListener('change', function() {
         filterStadiums(this.value);
     })
+
+    //Makes sure countries do not duplicate in the selector
+    if(setCountriesMenu === true) return;
+
     let option;
     try {
         let url = `/api/countries/countries_with_stadiums`;
@@ -618,17 +623,20 @@ async function runSetCountryMenu() {
             option.value = country;
             countryMenu.append(option);
         })
+
+        setCountriesMenu = true;
         
     } catch (error) {
         status.textContent = error.message;
     }
+
 
 }
 
 //Runs the filter - Gets all stadiums within a certain country
 //API Endpoint Used - /apu/stadiums/
 async function filterStadiums(country) {
-    if(searchMode !== 'country') return;
+    if(searchMode !== 'country' || setCountriesMenu === false) return;
     console.log("Filtering Stadiums");
 
     const status = document.getElementById('search-info');
@@ -647,7 +655,6 @@ async function filterStadiums(country) {
         const response = await fetch(url);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
-        console.log(data)
         addMarkersToMap(data.features);
         
     } catch (error) {
