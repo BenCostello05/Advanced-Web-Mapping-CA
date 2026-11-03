@@ -283,7 +283,7 @@ function setupModeSearch() {
 
     //Filter by Country Search
     document.getElementById('country-search').addEventListener('click', () => {
-        if(searchMode != 'distance') {
+        if(searchMode != 'country') {
             mode_display.innerHTML = `
                 Mode: Country Filter
             `;
