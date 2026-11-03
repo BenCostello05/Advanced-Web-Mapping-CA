@@ -1,5 +1,5 @@
 # Application: Stadium Finder <br>
-This application is a web mapping application for finding stadiums in Europe. It has 5 different modes the user can use. These 6 modes are explore, nearest search, radius search, area search, distance and filter by country. 
+This application is a web mapping application for finding stadiums in Europe. It has 6 different modes the user can use. These 6 modes are explore, nearest search, radius search, area search, distance and filter by country. 
 
 The data used in this application was found below: <br>
 Stadium Data: https://drawonamap.com/datasets/european-football-stadiums/ <br>
@@ -53,14 +53,14 @@ Modern web browser
 **Django rest framework gis** - Provides GeoJson serializer <br>
 **Postgresql** - Handles the relational database <br>
 **Postgis** - Handles storing spatial data and performing spatial queries <br>
-**drf-spectacular** - Creates documentation for the api that can be viewed in a interface <br>
+**drf-spectacular** - Creates documentation for the api that can be viewed in an interface <br>
 **HTML** - Handles the overall layout of the web page <br>
 **CSS** - Handles the design and style of the application <br>
-**Booststrap** - Provides modern and responsive web components <br>
+**Booststrap** - Provides responsive web components <br>
 **Javascript** - Handles frontend interactions and makes the api requests <br>
 **GeoJson** - A geographical format used to represent data <br>
 **Docker (Docker compose, Docker desktop)** - Containerises and manages the application <br>
-**Git/Github** - Keeping track of and storing changes to the application <br>
+**Git/Github** - Keeps track of and storing changes to the application <br>
 **Pgadmin** - Provides a user interface for accessing the database <br>
 **Leaflet** - Provides the map and all the interactive map features like markers <br>
 
