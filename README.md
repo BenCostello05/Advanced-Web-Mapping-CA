@@ -1,6 +1,8 @@
 # Application: Stadium Finder <br>
 This application is a web mapping application for finding stadiums in Europe. It has 6 different modes the user can use. These 6 modes are explore, nearest search, radius search, area search, distance and filter by country. 
 
+[User Guide](https://github.com/BenCostello05/Advanced-Web-Mapping-CA/blob/5bd3fc44912667437445282459b0a5fd2b85f484/User%20Guide.pdf)
+
 The data used in this application was found below: <br>
 Stadium Data: https://drawonamap.com/datasets/european-football-stadiums/ <br>
 Countries Data: https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries
@@ -34,8 +36,8 @@ Countries Data: https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-u
 
 ## Setup Instructions:
 **Prerequisites:**
-Docker Desktop configured with Docker Compose v2
-Git
+<br>Docker Desktop configured with Docker Compose v2 <br>
+Git <br>
 Modern web browser
 
 **Local Deployment Setup**
@@ -164,6 +166,22 @@ Modern web browser
 **/api/countries/countries_with_stadiums/** -> Provides all the countries names that have a stadium in them. Parameters: None. Returns: The names of the Countries found in an array.
 <br>**GET /api/countries/countries_with_stadiums/**
 <img width="1203" height="669" alt="Countries Within Stadiums" src="https://github.com/user-attachments/assets/740f10f4-43a3-4cdf-89d0-f0e4d8437aab" />
+
+
+## References/Resources Used:
+Django Documentation - https://docs.djangoproject.com/ <br>
+Django Documentation GEOS API - https://docs.djangoproject.com/en/6.1/ref/contrib/gis/geos/ <br>
+PostGIS Documentation: https://postgis.net/documentation/ <br>
+Leaflet Documentation: https://leafletjs.com/ <br>
+Stadium Data: https://drawonamap.com/datasets/european-football-stadiums/ <br>
+Countries Data: https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries <br>
+Medium - Get longitude and latitude from a click event: https://medium.com/@nargessmi87/how-to-get-latitude-and-longitude-from-a-click-event-on-osm-3af4144b6d4b <br>
+python tutorial.net - .exists() - used for checking if a country has at least one stadium - https://www.pythontutorial.net/django-tutorial/django-exists/ <br>
+StackOverflow:<br>
+How to reset a select element - https://stackoverflow.com/questions/12737528/reset-the-value-of-a-select-box/12738320#12738320 <br>
+How to pass a array in a URL - https://stackoverflow.com/questions/40493085/how-to-pass-an-array-as-a-url-parameter/40493291#40493291
+<br>How to get value of the select element - https://stackoverflow.com/questions/5416767/get-selected-value-text-from-select-on-change/38087038#38087038 <br>
+
 
 
 
