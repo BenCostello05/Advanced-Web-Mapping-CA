@@ -602,13 +602,14 @@ async function runSetCountryMenu() {
     const countryMenu = document.getElementById('country-filter');
     const status = document.getElementById('search-info');
 
+    //Makes sure countries do not duplicate in the selector
+    if(setCountriesMenu === true) return;
+
     //If a option is selected runs the filter
     countryMenu.addEventListener('change', function() {
         filterStadiums(this.value);
     })
 
-    //Makes sure countries do not duplicate in the selector
-    if(setCountriesMenu === true) return;
 
     let option;
     try {
