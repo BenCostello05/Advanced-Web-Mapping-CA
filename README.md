@@ -180,7 +180,7 @@ python tutorial.net - .exists() - used for checking if a country has at least on
 StackOverflow:<br>
 How to reset a select element - https://stackoverflow.com/questions/12737528/reset-the-value-of-a-select-box/12738320#12738320 <br>
 How to pass a array in a URL - https://stackoverflow.com/questions/40493085/how-to-pass-an-array-as-a-url-parameter/40493291#40493291
-How to get value of the select element - https://stackoverflow.com/questions/5416767/get-selected-value-text-from-select-on-change/38087038#38087038 <br>
+<br>How to get value of the select element - https://stackoverflow.com/questions/5416767/get-selected-value-text-from-select-on-change/38087038#38087038 <br>
 
 
 
