@@ -1,6 +1,10 @@
 # Application: Stadium Finder <br>
 This application is a web mapping application for finding stadiums in Europe. It has 5 different modes the user can use. These 6 modes are explore, nearest search, radius search, area search, distance and filter by country. 
 
+The data used in this application was found below: <br>
+Stadium Data: https://drawonamap.com/datasets/european-football-stadiums/ <br>
+Countries Data: https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units/countries
+
 ## Features/Modes: <br>
 **Mode selector:** The mode selector is displayed in the top middle of the application. This is where the user can switch between modes. This is where the radius input and country filter selector is also displayed.
 
@@ -61,8 +65,14 @@ Modern web browser
 **Leaflet** - Provides the map and all the interactive map features like markers <br>
 
 ## Architectural Diagram
-<img width="806" height="1925" alt="59D6C1B2-CAA7-4067-9299-A0E65308523A_1_201_a" src="https://github.com/user-attachments/assets/9e5c7c65-bfb3-4001-8953-931cbefa883f" />
+<img width="585" height="1085" alt="6CE9A350-FB48-42DF-B60F-10195E0D11BD_1_201_a" src="https://github.com/user-attachments/assets/e7c31509-13b1-430f-83e4-4e0977968c8f" />
 
+## Database Scheme Documentation
+**Stadium (stadiums_stadium) Table**<br>
+<img width="567" height="279" alt="image" src="https://github.com/user-attachments/assets/fa139117-c4e5-479e-a3f8-82da273775b2" />
+<br>
+**Country (countries_country) Table**<br>
+<img width="543" height="121" alt="image" src="https://github.com/user-attachments/assets/6f1c4ebe-631e-48f0-8eed-dec22eb976cb" />
 
 ## Screenshots of Application: <br>
 **Default State:**
@@ -121,6 +131,7 @@ Modern web browser
 
 **/api/stadiums/?country={country name}** -> Provides all the stadiums in that country. Parameters: The country name. Returns: The stadium objects found in GeoJson.
 <br>**Get /api/stadiums/?country=----**
+<img width="1223" height="701" alt="Stadium:?country" src="https://github.com/user-attachments/assets/517fb8db-89f9-46f1-a251-408d296ffe85" />
 
 **/api/stadiums/{id}/** -> Provides the stadium object with the chosen id. Parameters: id of a stadium. Returns: stadium object as GeoJson
 <br>**GET /api/stadiums/-----**
@@ -154,12 +165,6 @@ Modern web browser
 <br>**GET /api/countries/countries_with_stadiums/**
 <img width="1203" height="669" alt="Countries Within Stadiums" src="https://github.com/user-attachments/assets/740f10f4-43a3-4cdf-89d0-f0e4d8437aab" />
 
-## Database Scheme Documentation
-**Stadium (stadiums_stadium) Table**<br>
-<img width="567" height="279" alt="image" src="https://github.com/user-attachments/assets/fa139117-c4e5-479e-a3f8-82da273775b2" />
-<br>
-**Country (countries_country) Table**<br>
-<img width="543" height="121" alt="image" src="https://github.com/user-attachments/assets/6f1c4ebe-631e-48f0-8eed-dec22eb976cb" />
 
 
 
